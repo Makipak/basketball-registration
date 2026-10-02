@@ -7,10 +7,16 @@ use App\Http\Controllers\Admin\RegistrationController;
 use App\Http\Controllers\MemberController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\ScheduleController;
+use App\Http\Controllers\Admin\NewsController;
+use App\Models\NewsPost;
 
-Route::inertia('/', 'welcome', [
-    'canRegister' => Features::enabled(Features::registration()),
-])->name('home');
+Route::get('/', fn () => Inertia::render('welcome', [
+    'canRegister'    => Features::enabled(Features::registration()),
+    // Kosong => welcome.tsx otomatis fallback ke dummyPosts
+    'instagramPosts' => NewsPost::where('is_published', true)
+        ->orderByDesc('posted_at')->take(6)->get()
+        ->map(fn (NewsPost $p) => $p->toFeed()),
+]))->name('home');
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::inertia('dashboard', 'dashboard')->name('dashboard');
@@ -26,8 +32,8 @@ Route::inertia('/program/member', 'program/Member')->name('member');
 // HAPUS BAGIAN INI (Karena sudah diganti oleh Controller di bawah):
 // Route::inertia('/admin/manage-member', 'Admin/Manage-member')... 
 
-// GRUP ADMIN & BACKEND
-Route::prefix('admin')->name('admin.')->group(function () {
+// GRUP ADMIN & BACKEND — seluruh /admin/* wajib login (auth) dan email terverifikasi
+Route::middleware(['auth', 'verified'])->prefix('admin')->name('admin.')->group(function () {
 
 
     Route::get('/', function () {
@@ -72,6 +78,12 @@ Route::get('/analytics', [DashboardController::class, 'analytics'])->name('analy
     Route::post('/schedule', [ScheduleController::class, 'store'])->name('schedule.store');
     Route::put('/schedule/{schedule}', [ScheduleController::class, 'update'])->name('schedule.update');
     Route::delete('/schedule/{schedule}', [ScheduleController::class, 'destroy'])->name('schedule.destroy');
+
+    // LATEST NEWS (feed Instagram yang dikurasi admin)
+    Route::get('/news', [NewsController::class, 'index'])->name('news.index');
+    Route::post('/news', [NewsController::class, 'store'])->name('news.store');
+    Route::put('/news/{news}', [NewsController::class, 'update'])->name('news.update');
+    Route::delete('/news/{news}', [NewsController::class, 'destroy'])->name('news.destroy');
 
 }); // Tutup dari Route::prefix('admin')
 

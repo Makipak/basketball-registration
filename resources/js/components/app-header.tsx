@@ -2,7 +2,7 @@ import { Link, usePage } from '@inertiajs/react';
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import type { BreadcrumbItem } from '@/types';
 import { useState } from 'react';
-import { Menu, X, UserCircle, LogOut, ArrowRight } from 'lucide-react';
+import { Menu, X, UserCircle, LogOut, ArrowRight, LayoutDashboard } from 'lucide-react';
 
 // Ubah ke true untuk menampilkan kembali tombol Login untuk pengunjung.
 // Route /login tetap aktif (admin masih bisa masuk lewat URL langsung).
@@ -59,15 +59,25 @@ export function AppHeader({ breadcrumbs = [] }: { breadcrumbs?: BreadcrumbItem[]
                     <div className="flex items-center gap-2 md:gap-4">
                         {/* Desktop Only Login/Logout */}
                         {isLoggedIn ? (
-                            <Link 
-                                href="/logout"
-                                method="post"
-                                as="button"
-                                className="hidden lg:flex items-center gap-2 px-3 py-2 text-[10px] font-black text-black uppercase tracking-widest hover:text-orange-500 transition-all"
-                            >
-                                <LogOut size={16} />
-                                Logout
-                            </Link>
+                            <>
+                                {/* Hanya tampil untuk user yang sedang login (pengunjung tidak melihatnya) */}
+                                <Link
+                                    href="/admin"
+                                    className="hidden lg:flex items-center gap-2 px-3 py-2 text-[10px] font-black text-blue-700 uppercase tracking-widest hover:text-orange-500 transition-all"
+                                >
+                                    <LayoutDashboard size={16} />
+                                    Admin
+                                </Link>
+                                <Link 
+                                    href="/logout"
+                                    method="post"
+                                    as="button"
+                                    className="hidden lg:flex items-center gap-2 px-3 py-2 text-[10px] font-black text-black uppercase tracking-widest hover:text-orange-500 transition-all"
+                                >
+                                    <LogOut size={16} />
+                                    Logout
+                                </Link>
+                            </>
                         ) : SHOW_LOGIN && (
                             <Link 
                                 href="/login" 
@@ -108,16 +118,26 @@ export function AppHeader({ breadcrumbs = [] }: { breadcrumbs?: BreadcrumbItem[]
                         {(isLoggedIn || SHOW_LOGIN) && (
                         <div className={`transition-all duration-500 delay-75 ${isOpen ? 'translate-y-0 opacity-100' : '-translate-y-4 opacity-0'}`}>
                             {isLoggedIn ? (
-                                <Link 
-                                    href="/logout"
-                                    method="post"
-                                    as="button"
-                                    onClick={() => setIsOpen(false)}
-                                    className="w-full py-4 rounded-2xl bg-white/2 border border-white/10 text-white font-black text-xs uppercase tracking-[0.2em] flex items-center justify-center gap-3 active:bg-white/10"
-                                >
-                                    <LogOut size={20} className="text-orange-500" />
-                                    Logout
-                                </Link>
+                                <div className="flex flex-col gap-3">
+                                    <Link
+                                        href="/admin"
+                                        onClick={() => setIsOpen(false)}
+                                        className="w-full py-4 rounded-2xl bg-blue-600/20 border border-blue-500/30 text-white font-black text-xs uppercase tracking-[0.2em] flex items-center justify-center gap-3 active:bg-blue-600/40"
+                                    >
+                                        <LayoutDashboard size={20} className="text-orange-500" />
+                                        Admin Dashboard
+                                    </Link>
+                                    <Link 
+                                        href="/logout"
+                                        method="post"
+                                        as="button"
+                                        onClick={() => setIsOpen(false)}
+                                        className="w-full py-4 rounded-2xl bg-white/2 border border-white/10 text-white font-black text-xs uppercase tracking-[0.2em] flex items-center justify-center gap-3 active:bg-white/10"
+                                    >
+                                        <LogOut size={20} className="text-orange-500" />
+                                        Logout
+                                    </Link>
+                                </div>
                             ) : (
                                 <Link 
                                     href="/login"

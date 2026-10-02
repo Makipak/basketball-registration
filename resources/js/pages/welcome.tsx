@@ -28,6 +28,7 @@ export interface InstagramPost {
     thumbnail_url?: string; // dipakai kalau media_type = VIDEO
     permalink: string;
     timestamp: string; // ISO 8601
+    embed_url?: string | null; // jika ada & tanpa gambar upload => render embed Instagram asli
 }
 
 type WelcomeProps = AppLayoutProps & {
@@ -68,6 +69,7 @@ export default function Welcome({ breadcrumbs, instagramPosts }: WelcomeProps) {
 
     // Pakai data dari backend kalau ada, kalau tidak pakai dummy. Tampilkan maksimal 6.
     const posts = (instagramPosts && instagramPosts.length > 0 ? instagramPosts : dummyPosts).slice(0, 6);
+    const hasEmbed = posts.some((p) => p.embed_url);
 
     return (
         <AppShell variant="header">
@@ -201,8 +203,23 @@ export default function Welcome({ breadcrumbs, instagramPosts }: WelcomeProps) {
                             </div>
 
                             {/* Grid postingan */}
-                            <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 md:gap-6">
+                            <div className={`grid gap-3 md:gap-6 ${hasEmbed ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3' : 'grid-cols-2 lg:grid-cols-3'}`}>
                                 {posts.map((post) => {
+                                    // Tanpa gambar upload => embed resmi Instagram (ukuran kartu dikunci, isi dipotong rapi)
+                                    if (post.embed_url) {
+                                        return (
+                                            <div key={post.id} className="relative aspect-[2/3] overflow-hidden rounded-2xl md:rounded-3xl border border-white/5 bg-white">
+                                                <iframe
+                                                    src={post.embed_url}
+                                                    title="Postingan Instagram Roar Basketball"
+                                                    loading="lazy"
+                                                    scrolling="no"
+                                                    allowFullScreen
+                                                    className="absolute inset-0 h-full w-full border-0"
+                                                />
+                                            </div>
+                                        );
+                                    }
                                     const cover = post.media_type === 'VIDEO' ? (post.thumbnail_url ?? post.media_url) : post.media_url;
                                     return (
                                         <a

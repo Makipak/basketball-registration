@@ -3,7 +3,7 @@ import {
     LayoutDashboard, Users, Trophy, 
     Calendar, LogOut, ChevronRight, 
     CreditCard, UserCircle, Menu, X,
-    ShieldCheck
+    ShieldCheck, Newspaper
 } from 'lucide-react';
 import { ReactNode, useState, useEffect } from 'react';
 
@@ -30,6 +30,7 @@ export default function AdminLayout({ children }: Props) {
         { name: 'Members', href: '/admin/member', icon: Users },
         { name: 'Programs', href: '/admin/programs', icon: Trophy },
         { name: 'Schedule', href: '/admin/schedule', icon: Calendar },
+        { name: 'Latest News', href: '/admin/news', icon: Newspaper },
 
     ];
 
