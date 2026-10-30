@@ -3,80 +3,80 @@ import { AppHeader } from '@/components/app-header';
 import { AppContent } from '@/components/app-content';
 import { Footer } from '@/components/footer';
 import { Head } from '@inertiajs/react';
-import { Instagram, Twitter, Trophy } from 'lucide-react';
+import { Trophy } from 'lucide-react';
 
 export default function Coach({ breadcrumbs }: { breadcrumbs: any }) {
     const coaches = [
         {
             name: 'Fictor Gideon Roring',
             role: 'Head Coach & Founder',
-            img: '/images/coach/Ito.jpg',
+            img: '/images/coach/Ito.webp',
             bio: 'Memimpin arah kepelatihan dan membangun fondasi Roring Basketball dengan visi dan disiplin.'
         },
         {
             name: 'Edward Sani',
             role: 'Coach Lisensi A',
-            img: '/images/coach/Edo.jpg',
+            img: '/images/coach/Edo.webp',
             bio: 'Membina pemain dengan kompetensi kepelatihan tingkat lanjut berlisensi A.'
         },
         {
             name: 'Faisal Julius Achmad',
             role: 'Coach Lisensi A',
-            img: '/images/coach/Faisal.jpg',
+            img: '/images/coach/Faisal.webp',
             bio: 'Membina pemain dengan kompetensi kepelatihan tingkat lanjut berlisensi A.'
         },
         {
             name: 'Amin Prihantono',
             role: 'Coach Lisensi B',
-            img: '/images/coach/Amin.jpg',
+            img: '/images/coach/Amin.webp',
             bio: 'Melatih dan mengembangkan kemampuan pemain dengan bekal lisensi kepelatihan B.'
         },
         {
             name: 'Jeanne Yuliana Anggraini',
             role: 'Coach Lisensi B',
-            img: '/images/coach/Jeanne.jpg',
+            img: '/images/coach/Jeanne.webp',
             bio: 'Melatih dan mengembangkan kemampuan pemain dengan bekal lisensi kepelatihan B.'
         },
         {
             name: 'Athini Mardlatika El Hasan',
             role: 'Coach Lisensi B',
-            img: '/images/coach/Tika.jpg',
+            img: '/images/coach/Tika.webp',
             bio: 'Melatih dan mengembangkan kemampuan pemain dengan bekal lisensi kepelatihan B.'
         },
         {
             name: 'Musa Sugih Saroji',
             role: 'Coach Lisensi B',
-            img: '/images/coach/Musa.jpg',
+            img: '/images/coach/Musa.webp',
             bio: 'Melatih dan mengembangkan kemampuan pemain dengan bekal lisensi kepelatihan B.'
         },
         {
             name: 'Achmad Faraitody Fitrah Ramadhan',
             role: 'Coach Lisensi B',
-            img: '/images/coach/Ody.jpg',
+            img: '/images/coach/Ody.webp',
             bio: 'Melatih dan mengembangkan kemampuan pemain dengan bekal lisensi kepelatihan B.'
         },
         {
             name: 'Angel Fiolenta',
             role: 'Coach Lisensi C',
-            img: '/images/coach/Angel.jpg',
+            img: '/images/coach/Angel.webp',
             bio: 'Mendampingi latihan dan pengembangan dasar pemain dengan bekal lisensi kepelatihan C.'
         },
         {
             name: 'Mohamad Gofar',
             role: 'Coach',
-            img: '/images/coach/Gofar.jpg',
+            img: '/images/coach/Gofar.webp',
             bio: 'Mendampingi pemain mengembangkan kemampuan dan pemahaman permainan basket.'
         },
         {
             name: 'Noah',
             role: 'Coach',
-            img: '/images/coach/Noah.jpg',
+            img: '/images/coach/Noah.webp',
             bio: 'Mendampingi pemain mengembangkan kemampuan dan pemahaman permainan basket.'
         },
         {
             name: 'Tri',
             role: 'Coach',
-            img: '/images/coach/Tri.jpg',
+            img: '/images/coach/Tri.webp',
             bio: 'Mendampingi pemain mengembangkan kemampuan dan pemahaman permainan basket.'
         },
     ];
@@ -149,28 +149,9 @@ export default function Coach({ breadcrumbs }: { breadcrumbs: any }) {
                                                 {coach.name}
                                             </h3>
 
-                                            <p className="text-slate-500 text-[13px] sm:text-sm leading-relaxed mb-5 sm:mb-6 lg:mb-8 font-medium italic sm:min-h-[4rem] lg:min-h-[3.5rem]">
+                                            <p className="text-slate-500 text-[13px] sm:text-sm leading-relaxed font-medium italic sm:min-h-[4rem] lg:min-h-[3.5rem]">
                                                 "{coach.bio}"
                                             </p>
-
-                                            <div className="mt-auto flex justify-end gap-1 sm:gap-2 pt-4 sm:pt-5 lg:pt-6 border-t border-slate-100">
-                                                <div className="flex gap-1 sm:gap-2">
-                                                    <a
-                                                        href="#"
-                                                        aria-label={`Instagram ${coach.name}`}
-                                                        className="flex items-center justify-center w-10 h-10 transition-transform active:scale-95 lg:hover:scale-125"
-                                                    >
-                                                        <Instagram size={18} className="text-slate-400 hover:text-orange-500 transition-colors" />
-                                                    </a>
-                                                    <a
-                                                        href="#"
-                                                        aria-label={`Twitter ${coach.name}`}
-                                                        className="flex items-center justify-center w-10 h-10 transition-transform active:scale-95 lg:hover:scale-125"
-                                                    >
-                                                        <Twitter size={18} className="text-slate-400 hover:text-blue-500 transition-colors" />
-                                                    </a>
-                                                </div>
-                                            </div>
                                         </div>
                                     </div>
                                 ))}
