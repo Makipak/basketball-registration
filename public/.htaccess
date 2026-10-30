@@ -39,6 +39,8 @@
 
     # Paksa HTTPS (termasuk saat di belakang proxy/CDN yang mengirim X-Forwarded-Proto).
     # Pastikan SSL/Let's Encrypt sudah aktif di hosting SEBELUM deploy.
+    # Jangan redirect validasi domain SSL (AutoSSL/Let's Encrypt), supaya sertifikat bisa terbit/diperpanjang.
+    RewriteCond %{REQUEST_URI} !^/\.well-known/(acme-challenge|pki-validation)/
     RewriteCond %{HTTPS} !=on
     RewriteCond %{HTTP:X-Forwarded-Proto} !=https
     RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]

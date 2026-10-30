@@ -3,10 +3,11 @@ import { Toaster } from '@/components/ui/sonner';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { initializeTheme } from '@/hooks/use-appearance';
 
-const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
+const appName = import.meta.env.VITE_APP_NAME || 'Roar Basketball';
 
 createInertiaApp({
-    title: (title) => (title ? `${title} - ${appName}` : appName),
+    // Tab browser selalu menampilkan nama brand saja, apa pun <Head title> halaman.
+    title: () => appName,
     strictMode: true,
     withApp(app) {
         return (
