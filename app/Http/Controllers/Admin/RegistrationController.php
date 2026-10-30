@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Registration;
 use Inertia\Inertia;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 class RegistrationController extends Controller
 {
@@ -98,5 +99,27 @@ class RegistrationController extends Controller
         $registration->update(['status' => 'rejected']);
         
         return redirect()->route('admin.manage-member')->with('error', 'Registration rejected.');
+    }
+
+    /**
+     * Tampilkan bukti pembayaran. File disimpan PRIVATE, hanya bisa dibuka admin yang login
+     * (route ada di grup auth). Upload baru ada di disk 'local'; 'public' = fallback data lama.
+     */
+    public function proof($id)
+    {
+        $path = Registration::findOrFail($id)->getRawOriginal('payment_proof_url');
+
+        abort_if(blank($path), 404);
+
+        foreach (['local', 'public'] as $disk) {
+            if (Storage::disk($disk)->exists($path)) {
+                return Storage::disk($disk)->response($path, null, [
+                    'X-Content-Type-Options' => 'nosniff',
+                    'Cache-Control'          => 'private, no-store',
+                ]);
+            }
+        }
+
+        abort(404);
     }
 }

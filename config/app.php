@@ -56,6 +56,19 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Trusted Proxies
+    |--------------------------------------------------------------------------
+    |
+    | Kosong (default) = tidak ada proxy yang dipercaya. Header X-Forwarded-* dari
+    | klien diabaikan, sehingga IP tidak bisa dipalsukan (penting untuk rate limiter login).
+    | Isi dengan daftar IP/CIDR dipisah koma, atau '*' hanya untuk dev (ngrok).
+    |
+    */
+
+    'trusted_proxies' => env('TRUSTED_PROXIES'),
+
+    /*
+    |--------------------------------------------------------------------------
     | Application Timezone
     |--------------------------------------------------------------------------
     |

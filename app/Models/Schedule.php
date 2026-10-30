@@ -6,5 +6,8 @@ use Illuminate\Database\Eloquent\Model;
 
 class Schedule extends Model
 {
-    protected $guarded = []; // Mengizinkan semua field (Mass Assignment)
+    protected $fillable = [
+        'day', 'time', 'duration', 'title', 'coach',
+        'court', 'category', 'intensity', 'status',
+    ];
 }

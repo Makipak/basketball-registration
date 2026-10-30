@@ -5,6 +5,7 @@ use Laravel\Fortify\Features;
 use Inertia\Inertia;
 use App\Http\Controllers\Admin\RegistrationController;
 use App\Http\Controllers\MemberController;
+use App\Http\Controllers\SeoController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\ScheduleController;
 use App\Http\Controllers\Admin\NewsController;
@@ -59,6 +60,9 @@ Route::middleware(['auth', 'verified'])->prefix('admin')->name('admin.')->group(
     Route::post('/registrations/{id}/accept', [RegistrationController::class, 'accept'])->name('registrations.accept');
     Route::post('/registrations/{id}/reject', [RegistrationController::class, 'reject'])->name('registrations.reject');
 
+    // Bukti pembayaran (private) - hanya admin yang login
+    Route::get('/registrations/{id}/proof', [RegistrationController::class, 'proof'])->name('registrations.proof');
+
 
     // BAGIAN MEMBER AKTIF (FOLDER: Pages/Admin)
     // Menampilkan list atlet yang sudah resmi/aktif
@@ -97,6 +101,13 @@ Route::get('/analytics', [DashboardController::class, 'analytics'])->name('analy
 Route::inertia('/program/member', 'program/Member')->name('member');
 
 // Proses Kirim Form
-Route::post('/program/member', [MemberController::class, 'store'])->name('member.store');
+// Publik & tanpa login -> dibatasi 6 percobaan / 10 menit / IP untuk mencegah spam & upload massal
+Route::post('/program/member', [MemberController::class, 'store'])
+    ->middleware('throttle:6,10')
+    ->name('member.store');
+
+// SEO: robots.txt & sitemap.xml dinamis (public/robots.txt statis sudah dipindah)
+Route::get('/robots.txt', [SeoController::class, 'robots'])->name('seo.robots');
+Route::get('/sitemap.xml', [SeoController::class, 'sitemap'])->name('seo.sitemap');
 
 require __DIR__.'/settings.php';

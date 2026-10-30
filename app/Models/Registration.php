@@ -25,14 +25,13 @@ class Registration extends Model
     }
 
     /**
-     * Opsional: Pastikan URL bukti pembayaran selalu valid
-     * Jika kamu menyimpan nama file saja di DB, ini akan otomatis menambah path lengkapnya.
+     * URL bukti pembayaran. File disimpan private, jadi URL-nya mengarah ke route admin
+     * (admin.registrations.proof) yang mewajibkan login, bukan ke /storage publik.
      */
     public function getPaymentProofUrlAttribute($value)
     {
         if (!$value || $value === '#') return '#';
         
-        // Sesuaikan dengan disk penyimpananmu (misal: public)
-        return asset('storage/' . $value);
+        return route('admin.registrations.proof', ['id' => $this->getKey()], false);
     }
 }

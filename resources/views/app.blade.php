@@ -1,8 +1,40 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" @class(['dark' => ($appearance ?? 'system') == 'dark'])>
+<html lang="{{ config('seo.lang') }}" @class(['dark' => ($appearance ?? 'system') == 'dark'])>
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
+
+        {{-- SEO: dirender di server (lihat config/seo.php), jadi ada di HTML awal tanpa SSR --}}
+        @php
+            $seoCfg         = config('seo');
+            $component      = $page['component'] ?? '';
+            $seoMeta        = $seoCfg['pages'][$component] ?? [];
+            $seoNoindex     = \Illuminate\Support\Str::startsWith($component, $seoCfg['noindex_prefixes']);
+            $seoTitle       = $seoMeta['title'] ?? $seoCfg['site_name'];
+            $seoDescription = $seoMeta['description'] ?? $seoCfg['description'];
+            $seoBase        = rtrim(config('app.url'), '/');
+            $seoUrl         = $seoBase . '/' . ltrim(request()->path(), '/');
+        @endphp
+        <meta name="description" content="{{ $seoDescription }}">
+        @if ($seoNoindex)
+            <meta name="robots" content="noindex, nofollow">
+        @else
+            <link rel="canonical" href="{{ $seoUrl }}">
+            <meta property="og:type" content="website">
+            <meta property="og:locale" content="id_ID">
+            <meta property="og:site_name" content="{{ $seoCfg['site_name'] }}">
+            <meta property="og:title" content="{{ $seoTitle }}">
+            <meta property="og:description" content="{{ $seoDescription }}">
+            <meta property="og:url" content="{{ $seoUrl }}">
+            <meta property="og:image" content="{{ $seoBase . $seoCfg['og_image'] }}">
+            <meta name="twitter:card" content="summary_large_image">
+            <meta name="twitter:title" content="{{ $seoTitle }}">
+            <meta name="twitter:description" content="{{ $seoDescription }}">
+            <meta name="twitter:image" content="{{ $seoBase . $seoCfg['og_image'] }}">
+        @endif
+        @if ($component === 'welcome')
+            <script type="application/ld+json">{!! json_encode(array_merge($seoCfg['organization'], ['url' => $seoBase . '/', 'logo' => $seoBase . '/Roar-P.webp']), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) !!}</script>
+        @endif
 
         {{-- Inline script to detect system dark mode preference and apply it immediately --}}
         <script>
@@ -30,8 +62,8 @@
             }
         </style>
 
-        <link rel="icon" href="/.ico" sizes="any">
-        <link rel="icon" href="/Roar-P.png" type="image/png" sizes="64x64">
+        <link rel="icon" href="/favicon.ico" sizes="any">
+        <link rel="icon" href="/Roar-P.webp" type="image/webp" sizes="128x128">
         <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 
         <link rel="preconnect" href="https://fonts.bunny.net">
@@ -41,7 +73,7 @@
         @viteReactRefresh
         @vite(['resources/css/app.css', 'resources/js/app.tsx', "resources/js/pages/{$page['component']}.tsx"])
         <x-inertia::head>
-            <title>{{ config('app.name', 'Laravel') }}</title>
+            <title>{{ $seoTitle }}</title>
         </x-inertia::head>
     </head>
     <body class="font-sans antialiased">
