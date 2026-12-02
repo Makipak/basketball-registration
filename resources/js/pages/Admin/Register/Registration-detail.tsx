@@ -1,11 +1,11 @@
-import AdminLayout from '@/components/sidebar-admin';
 import { Head, router } from '@inertiajs/react';
 import { 
     ArrowLeft, CheckCircle, XCircle, 
-    Mail, Phone, School, Calendar, 
+    Mail, Phone, School, 
     User, Target, CreditCard, ExternalLink,
     Clock
 } from 'lucide-react';
+import AdminLayout from '@/components/sidebar-admin';
 
 interface Registration {
     id: number;
@@ -42,9 +42,9 @@ export default function RegistrationDetail({ registration }: Props) {
         <AdminLayout>
             <Head title={`Detail ${registration.name} | RoringBasketball`} />
 
-            <div className="max-w-5xl mx-auto space-y-8 pb-20">
+            <div className="max-w-5xl mx-auto space-y-6 md:space-y-8 pb-16 md:pb-20">
                 {/* BACK BUTTON & HEADER */}
-                <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
+                <div className="flex flex-col md:flex-row md:items-center justify-between gap-5 md:gap-6">
                     <div className="space-y-2">
                         <button 
                             onClick={() => window.history.back()} 
@@ -53,12 +53,12 @@ export default function RegistrationDetail({ registration }: Props) {
                             <ArrowLeft className="w-3 h-3 mr-1 group-hover:-translate-x-1 transition-transform" /> 
                             Back to List
                         </button>
-                        <h1 className="text-4xl font-black italic tracking-tighter uppercase text-slate-950">
+                        <h1 className="text-2xl sm:text-3xl md:text-4xl font-black italic tracking-tighter uppercase text-slate-950">
                             Athlete <span className="text-blue-600">Profil.</span>
                         </h1>
                     </div>
 
-                    <div className="flex items-center gap-3">
+                    <div className="flex items-center gap-3 w-full md:w-auto">
                         <button 
                             onClick={handleReject}
                             className="flex-1 md:flex-none h-12 px-6 bg-white border-2 border-red-100 text-red-500 rounded-2xl flex items-center justify-center gap-2 text-[11px] font-black uppercase tracking-widest hover:bg-red-500 hover:text-white transition-all shadow-sm"
@@ -78,26 +78,26 @@ export default function RegistrationDetail({ registration }: Props) {
                     {/* LEFT COLUMN: MAIN INFO */}
                     <div className="lg:col-span-2 space-y-8">
                         {/* PERSONAL CARD */}
-                        <div className="bg-white rounded-[2.5rem] border border-slate-200 p-8 md:p-10 shadow-sm relative overflow-hidden">
-                            <div className="absolute top-0 right-0 p-8">
+                        <div className="bg-white rounded-[1.5rem] md:rounded-[2.5rem] border border-slate-200 p-5 sm:p-6 md:p-10 shadow-sm relative overflow-hidden">
+                            <div className="absolute top-4 right-4 md:top-0 md:right-0 md:p-8">
                                 <span className="px-4 py-2 bg-orange-100 text-orange-600 rounded-xl text-[10px] font-black uppercase tracking-widest flex items-center gap-2">
                                     <Clock className="w-3 h-3" /> {registration.status}
                                 </span>
                             </div>
 
-                            <div className="flex flex-col md:flex-row items-start gap-8">
-                                <div className="w-24 h-24 rounded-[2rem] bg-blue-600 flex items-center justify-center text-white text-4xl font-black shadow-xl shadow-blue-100">
+                            <div className="flex flex-col md:flex-row items-start gap-5 md:gap-8">
+                                <div className="w-20 h-20 md:w-24 md:h-24 shrink-0 rounded-[1.5rem] md:rounded-[2rem] bg-blue-600 flex items-center justify-center text-white text-3xl md:text-4xl font-black shadow-xl shadow-blue-100">
                                     {registration.name.charAt(0)}
                                 </div>
-                                <div className="space-y-4">
-                                    <div>
-                                        <h2 className="text-3xl font-black text-slate-950 uppercase tracking-tight">{registration.name}</h2>
+                                <div className="space-y-4 min-w-0 w-full">
+                                    <div className="pr-0 md:pr-32">
+                                        <h2 className="text-xl sm:text-2xl md:text-3xl font-black text-slate-950 uppercase tracking-tight break-words">{registration.name}</h2>
                                         <p className="text-blue-600 font-bold flex items-center gap-2 mt-1">
                                             <Target className="w-4 h-4" /> {registration.program} Program
                                         </p>
                                     </div>
                                     
-                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-y-4 gap-x-12">
+                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-y-4 gap-x-8 md:gap-x-12">
                                         <div className="space-y-1">
                                             <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">School / Campus</p>
                                             <p className="font-bold text-slate-700 flex items-center gap-2"><School className="w-4 h-4 text-slate-400" /> {registration.school}</p>
@@ -120,7 +120,7 @@ export default function RegistrationDetail({ registration }: Props) {
                         </div>
 
                         {/* ADDITIONAL INFO / NOTES */}
-                        <div className="bg-slate-50 rounded-[2rem] p-8 border-2 border-dashed border-slate-200">
+                        <div className="bg-slate-50 rounded-[1.5rem] md:rounded-[2rem] p-5 sm:p-6 md:p-8 border-2 border-dashed border-slate-200">
                             <h3 className="text-xs font-black uppercase tracking-[0.2em] text-slate-400 mb-4">Registration Summary</h3>
                             <p className="text-sm text-slate-600 leading-relaxed font-medium">
                                 Athlete registered for the <strong>{registration.program}</strong> program on <strong>{registration.date}</strong>. 
@@ -132,7 +132,7 @@ export default function RegistrationDetail({ registration }: Props) {
 
                     {/* RIGHT COLUMN: PAYMENT PROOF */}
                     <div className="space-y-6">
-                        <div className="bg-slate-950 rounded-[2.5rem] p-8 text-white shadow-2xl shadow-slate-200">
+                        <div className="bg-slate-950 rounded-[1.5rem] md:rounded-[2.5rem] p-5 sm:p-6 md:p-8 text-white shadow-2xl shadow-slate-200">
                             <div className="flex items-center justify-between mb-8">
                                 <h3 className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-500">Payment Proof</h3>
                                 <CreditCard className="w-5 h-5 text-blue-500" />

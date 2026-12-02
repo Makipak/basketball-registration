@@ -1,10 +1,10 @@
-import AdminLayout from '@/components/sidebar-admin';
 import { Head, Link } from '@inertiajs/react';
 import { 
     ArrowLeft, Mail, Phone, GraduationCap, 
     User, CheckCircle2, ShieldCheck, 
     CalendarDays, Hash 
 } from 'lucide-react';
+import AdminLayout from '@/components/sidebar-admin';
 
 interface Member {
     id: number;
@@ -35,7 +35,7 @@ export default function MemberDetail({ member }: Props) {
         <AdminLayout>
             <Head title={`Profile: ${member?.name}`} />
 
-            <div className="max-w-5xl mx-auto p-4 md:p-8 space-y-6 animate-fade-in">
+            <div className="max-w-5xl mx-auto space-y-6 animate-fade-in">
                 
                 {/* HEADER NAVIGATION */}
                 <div className="space-y-1">
@@ -46,14 +46,14 @@ export default function MemberDetail({ member }: Props) {
                         <ArrowLeft className="w-3 h-3 group-hover:-translate-x-1 transition-transform" />
                         Back to Database
                     </Link>
-                    <h1 className="text-2xl md:text-3xl font-black italic tracking-tighter text-slate-900 uppercase">
+                                            <h1 className="text-xl sm:text-2xl md:text-3xl font-black italic tracking-tighter text-slate-900 uppercase">
                         Athlete <span className="text-blue-600">Profile.</span>
                     </h1>
                 </div>
 
                 <div className="space-y-6">
                     {/* PROFILE CARD */}
-                    <div className="bg-white p-6 md:p-10 rounded-[32px] md:rounded-[40px] border border-slate-100 shadow-sm relative overflow-hidden group">
+                    <div className="bg-white p-5 sm:p-6 md:p-10 rounded-[24px] md:rounded-[40px] border border-slate-100 shadow-sm relative overflow-hidden group">
                         {/* Decorative Background */}
                         <div className="absolute top-0 right-0 w-32 h-32 bg-slate-50 rounded-bl-[80px] -mr-8 -mt-8 group-hover:bg-blue-50 transition-colors duration-500" />
                         
