@@ -54,6 +54,18 @@ class Registration extends Model
         return route('admin.registrations.proof', ['id' => $this->getKey()], false);
     }
 
+    /**
+     * Pendaftaran yang "nyata" untuk statistik admin: transfer manual, atau Midtrans yang
+     * sudah lunas. Order Midtrans yang ditinggalkan (belum dibayar / kedaluwarsa) tidak dihitung.
+     */
+    public function scopeCountable(Builder $query): Builder
+    {
+        return $query->where(function (Builder $q) {
+            $q->where('payment_method', 'manual')
+              ->orWhere('payment_status', PaymentStatus::Paid->value);
+        });
+    }
+
     public function isMidtrans(): bool
     {
         return $this->payment_method === 'midtrans';

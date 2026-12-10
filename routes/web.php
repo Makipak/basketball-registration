@@ -38,15 +38,7 @@ Route::inertia('/program', 'Program')->name('program');
 Route::middleware(['auth', 'verified'])->prefix('admin')->name('admin.')->group(function () {
 
 
-    Route::get('/', function () {
-        return Inertia::render('Admin/Dashboard', [
-            'breadcrumbs' => [
-                ['label' => 'Admin', 'href' => '#'],
-                // Tetap gunakan nama route 'admin.dashboard' agar tidak merusak Link di frontend
-                ['label' => 'Dashboard', 'href' => route('admin.dashboard')],
-            ],
-        ]);
-    })->name('dashboard');
+    Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
 
 
 
