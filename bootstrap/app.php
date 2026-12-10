@@ -19,6 +19,9 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->encryptCookies(except: ['appearance', 'sidebar_state']);
 
+        // Webhook Midtrans dikirim server-ke-server (tanpa cookie/CSRF); keamanannya dari signature_key.
+        $middleware->validateCsrfTokens(except: ['midtrans/notification']);
+
         $middleware->web(append: [
             HandleAppearance::class,
             HandleInertiaRequests::class,

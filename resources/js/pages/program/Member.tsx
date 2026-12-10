@@ -9,7 +9,21 @@ import { useState } from 'react';
 const REGISTRATION_FEE = 450000;
 const REGISTRATION_FEE_LABEL = 'Rp 450.000';
 
-export default function MemberRegistration() {
+interface Props {
+    /** true = bayar lewat Midtrans; false = transfer manual + upload bukti */
+    midtransEnabled?: boolean;
+    registrationFee?: number;
+}
+
+export default function MemberRegistration({
+    midtransEnabled = false,
+    registrationFee = REGISTRATION_FEE,
+}: Props) {
+    const feeLabel =
+        registrationFee === REGISTRATION_FEE
+            ? REGISTRATION_FEE_LABEL
+            : `Rp ${registrationFee.toLocaleString('id-ID')}`;
+
     const [preview, setPreview] = useState<string | null>(null);
     const [copied, setCopied] = useState(false);
     const accountNo = "88301234567";
@@ -43,7 +57,9 @@ export default function MemberRegistration() {
         post('/program/member', {
             forceFormData: true,
             onSuccess: () => {
-                alert('Pendaftaran berhasil dikirim!');
+                if (!midtransEnabled) {
+                    alert('Pendaftaran berhasil dikirim!');
+                }
             }
         }); 
     };
@@ -79,39 +95,52 @@ export default function MemberRegistration() {
                         </p>
                     </div>
 
-                    {/* PAYMENT DESTINATION CARD */}
-                    <div className="bg-white rounded-[2.5rem] border border-slate-200 p-8 space-y-6 shadow-2xl shadow-slate-200/60 transition-all hover:border-blue-200">
-                        <div className="flex items-center justify-between">
-                            <div className="bg-slate-950 text-white px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest">BCA Transfer</div>
-                            <ShieldCheck className="w-6 h-6 text-green-500" />
+                    {midtransEnabled ? (
+                        <div className="bg-white rounded-[2.5rem] border border-slate-200 p-8 space-y-4 shadow-2xl shadow-slate-200/60">
+                            <div className="flex items-center justify-between">
+                                <div className="bg-slate-950 text-white px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest">Pembayaran Online</div>
+                                <ShieldCheck className="w-6 h-6 text-green-500" />
+                            </div>
+                            <p className="text-[11px] font-black uppercase text-slate-600 tracking-widest leading-relaxed">
+                                Setelah mengisi data, kamu akan diarahkan ke halaman pembayaran aman Midtrans. Pilih metode yang tersedia, status pendaftaran terupdate otomatis.
+                            </p>
                         </div>
+                    ) : (
+                        <>
+                            <div className="bg-white rounded-[2.5rem] border border-slate-200 p-8 space-y-6 shadow-2xl shadow-slate-200/60 transition-all hover:border-blue-200">
+                                <div className="flex items-center justify-between">
+                                    <div className="bg-slate-950 text-white px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest">BCA Transfer</div>
+                                    <ShieldCheck className="w-6 h-6 text-green-500" />
+                                </div>
                         
-                        <div className="space-y-3">
-                            <div 
-                                onClick={handleCopy}
-                                className="group relative cursor-pointer bg-slate-50 p-4 rounded-2xl border border-slate-100 hover:border-blue-400 transition-all active:scale-95"
-                            >
-                                <p className="text-3xl font-black tracking-tight text-slate-950 select-all">
-                                    8830 1234 567
-                                </p>
-                                <div className="absolute right-4 top-1/2 -translate-y-1/2">
-                                    {copied ? (
-                                        <div className="flex items-center gap-1 text-green-600 font-black text-[10px] uppercase tracking-widest">
-                                            <Check className="w-4 h-4" /> Copied
+                                <div className="space-y-3">
+                                    <div 
+                                        onClick={handleCopy}
+                                        className="group relative cursor-pointer bg-slate-50 p-4 rounded-2xl border border-slate-100 hover:border-blue-400 transition-all active:scale-95"
+                                    >
+                                        <p className="text-3xl font-black tracking-tight text-slate-950 select-all">
+                                            8830 1234 567
+                                        </p>
+                                        <div className="absolute right-4 top-1/2 -translate-y-1/2">
+                                            {copied ? (
+                                                <div className="flex items-center gap-1 text-green-600 font-black text-[10px] uppercase tracking-widest">
+                                                    <Check className="w-4 h-4" /> Copied
+                                                </div>
+                                            ) : (
+                                                <Copy className="w-5 h-5 text-slate-300 group-hover:text-blue-600 transition-colors" />
+                                            )}
                                         </div>
-                                    ) : (
-                                        <Copy className="w-5 h-5 text-slate-300 group-hover:text-blue-600 transition-colors" />
-                                    )}
+                                    </div>
+                                    <p className="text-[11px] font-black uppercase text-slate-500 tracking-widest px-1">A/N RORING BASKETBALL ACADEMY</p>
+                                </div>
+                        
+                                <div className="flex items-center gap-3 p-4 bg-blue-50/50 rounded-2xl border border-dashed border-blue-200">
+                                    <Info className="w-4 h-4 text-blue-600 shrink-0" />
+                                    <p className="text-[10px] font-black text-slate-600 uppercase leading-tight">Pastikan nominal transfer sesuai dengan biaya pendaftaran.</p>
                                 </div>
                             </div>
-                            <p className="text-[11px] font-black uppercase text-slate-500 tracking-widest px-1">A/N RORING BASKETBALL ACADEMY</p>
-                        </div>
-                        
-                        <div className="flex items-center gap-3 p-4 bg-blue-50/50 rounded-2xl border border-dashed border-blue-200">
-                            <Info className="w-4 h-4 text-blue-600 shrink-0" />
-                            <p className="text-[10px] font-black text-slate-600 uppercase leading-tight">Pastikan nominal transfer sesuai dengan biaya pendaftaran.</p>
-                        </div>
-                    </div>
+                        </>
+                    )}
 
                     {/* AMOUNT DUE BOX */}
                     <div className="bg-blue-600 p-8 text-white rounded-[2.5rem] shadow-2xl shadow-blue-300 transition-transform hover:scale-[1.02]">
@@ -120,7 +149,7 @@ export default function MemberRegistration() {
                             <Trophy className="w-5 h-5 text-blue-200" />
                         </div>
                         <h2 className="text-4xl font-black tracking-tighter italic uppercase mb-2">
-                            {REGISTRATION_FEE_LABEL}
+                            {feeLabel}
                         </h2>
                         <div className="flex items-center gap-2">
                             <div className="w-2 h-2 bg-white rounded-full animate-pulse"></div>
@@ -218,42 +247,49 @@ export default function MemberRegistration() {
                             </div>
                         </div>
 
-                        {/* UPLOAD SECTION */}
-                        <div className="space-y-4">
-                            <label className="text-[11px] font-black uppercase tracking-[0.2em] text-slate-600 ml-2">Proof of Payment (Bukti Transfer)</label>
-                            <div className="relative">
-                                <input type="file" onChange={handleFileChange} className="hidden" id="file-upload" accept="image/*" />
-                                <label 
-                                    htmlFor="file-upload" 
-                                    className={`flex flex-col items-center justify-center w-full min-h-[160px] border-2 border-dashed transition-all cursor-pointer rounded-[2rem]
-                                    ${preview ? 'border-blue-600 bg-blue-50/20' : 'border-slate-300 bg-slate-50 hover:bg-slate-100 hover:border-blue-400'}`}
-                                >
-                                    {preview ? (
-                                        <div className="p-4 flex items-center gap-6">
-                                            <img src={preview} alt="Preview" className="h-24 w-24 object-cover rounded-2xl shadow-lg border-2 border-white" />
-                                            <div>
-                                                <p className="text-[10px] font-black text-blue-600 uppercase tracking-widest">Image Uploaded</p>
-                                                <p className="text-[9px] text-slate-500 uppercase font-black">Click to change</p>
+                        {!midtransEnabled && (
+                            <div className="space-y-4">
+                                <label className="text-[11px] font-black uppercase tracking-[0.2em] text-slate-600 ml-2">Proof of Payment (Bukti Transfer)</label>
+                                <div className="relative">
+                                    <input type="file" onChange={handleFileChange} className="hidden" id="file-upload" accept="image/*" />
+                                    <label 
+                                        htmlFor="file-upload" 
+                                        className={`flex flex-col items-center justify-center w-full min-h-[160px] border-2 border-dashed transition-all cursor-pointer rounded-[2rem]
+                                        ${preview ? 'border-blue-600 bg-blue-50/20' : 'border-slate-300 bg-slate-50 hover:bg-slate-100 hover:border-blue-400'}`}
+                                    >
+                                        {preview ? (
+                                            <div className="p-4 flex items-center gap-6">
+                                                <img src={preview} alt="Preview" className="h-24 w-24 object-cover rounded-2xl shadow-lg border-2 border-white" />
+                                                <div>
+                                                    <p className="text-[10px] font-black text-blue-600 uppercase tracking-widest">Image Uploaded</p>
+                                                    <p className="text-[9px] text-slate-500 uppercase font-black">Click to change</p>
+                                                </div>
                                             </div>
-                                        </div>
-                                    ) : (
-                                        <div className="flex flex-col items-center text-center p-6">
-                                            <Upload className="w-8 h-8 text-blue-600 mb-2" />
-                                            <span className="text-[11px] font-black text-slate-950 uppercase tracking-widest">Upload Receipt</span>
-                                            <span className="text-[9px] font-bold text-slate-500 uppercase tracking-tight italic mt-1">PNG, JPG up to 5MB</span>
-                                        </div>
-                                    )}
-                                </label>
+                                        ) : (
+                                            <div className="flex flex-col items-center text-center p-6">
+                                                <Upload className="w-8 h-8 text-blue-600 mb-2" />
+                                                <span className="text-[11px] font-black text-slate-950 uppercase tracking-widest">Upload Receipt</span>
+                                                <span className="text-[9px] font-bold text-slate-500 uppercase tracking-tight italic mt-1">PNG, JPG up to 5MB</span>
+                                            </div>
+                                        )}
+                                    </label>
+                                </div>
+                                {errors.payment_proof && <div className="text-red-500 text-xs font-bold mt-1 ml-2 uppercase tracking-widest">{errors.payment_proof}</div>}
                             </div>
-                            {errors.payment_proof && <div className="text-red-500 text-xs font-bold mt-1 ml-2 uppercase tracking-widest">{errors.payment_proof}</div>}
-                        </div>
+                        )}
+
+                        {(errors as Record<string, string>).payment && (
+                            <div className="text-red-500 text-xs font-bold ml-2 uppercase tracking-widest">
+                                {(errors as Record<string, string>).payment}
+                            </div>
+                        )}
 
                         {/* SUBMIT BUTTON */}
                         <button 
-                            disabled={processing || !data.payment_proof}
+                            disabled={processing || (!midtransEnabled && !data.payment_proof)}
                             className="w-full h-20 bg-slate-950 hover:bg-blue-600 text-white rounded-[2rem] font-black uppercase tracking-[0.3em] text-[13px] transition-all flex items-center justify-center group disabled:opacity-30 shadow-xl shadow-slate-300"
                         >
-                            {processing ? 'Processing...' : 'Complete Registration'}
+                            {processing ? 'Processing...' : midtransEnabled ? 'Lanjut ke Pembayaran' : 'Complete Registration'}
                             <ChevronRight className="w-5 h-5 ml-2 group-hover:translate-x-2 transition-transform" />
                         </button>
                     </form>

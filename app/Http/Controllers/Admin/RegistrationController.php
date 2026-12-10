@@ -16,7 +16,8 @@ class RegistrationController extends Controller
      */
     public function index()
     {
-        $registrations = Registration::where('status', 'pending')
+        // Transfer manual + order Midtrans yang SUDAH lunas (yang belum bayar tidak ditampilkan)
+        $registrations = Registration::awaitingReview()
                         ->orderBy('created_at', 'desc')
                         ->get();
 
@@ -85,6 +86,12 @@ class RegistrationController extends Controller
     public function accept($id)
     {
         $registration = Registration::findOrFail($id);
+
+        // Jangan sampai atlet yang belum membayar via Midtrans ikut di-approve.
+        if (! $registration->isPaymentSettled()) {
+            return back()->with('error', 'Pembayaran Midtrans belum lunas, pendaftar belum bisa di-approve.');
+        }
+
         $registration->update(['status' => 'approved']);
         
         return redirect()->route('admin.manage-member')->with('success', 'Athlete approved successfully!');

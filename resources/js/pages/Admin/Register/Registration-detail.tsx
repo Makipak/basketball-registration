@@ -18,6 +18,12 @@ interface Registration {
     status: string;
     date: string;
     payment_proof_url: string;
+    payment_method?: 'manual' | 'midtrans';
+    payment_status?: string | null;
+    amount?: number | null;
+    order_id?: string | null;
+    payment_type?: string | null;
+    paid_at?: string | null;
 }
 
 interface Props {
@@ -25,6 +31,8 @@ interface Props {
 }
 
 export default function RegistrationDetail({ registration }: Props) {
+    const isMidtrans = registration.payment_method === 'midtrans';
+    const awaitingPayment = isMidtrans && registration.payment_status !== 'paid';
     
     const handleAccept = () => {
         if(confirm('Terima pendaftar ini?')) {
@@ -67,7 +75,9 @@ export default function RegistrationDetail({ registration }: Props) {
                         </button>
                         <button 
                             onClick={handleAccept}
-                            className="flex-1 md:flex-none h-12 px-8 bg-blue-600 text-white rounded-2xl flex items-center justify-center gap-2 text-[11px] font-black uppercase tracking-widest hover:bg-slate-950 transition-all shadow-lg shadow-blue-200"
+                            disabled={awaitingPayment}
+                            title={awaitingPayment ? 'Pembayaran Midtrans belum lunas' : undefined}
+                            className="flex-1 md:flex-none h-12 px-8 bg-blue-600 text-white rounded-2xl flex items-center justify-center gap-2 text-[11px] font-black uppercase tracking-widest hover:bg-slate-950 transition-all shadow-lg shadow-blue-200 disabled:opacity-40 disabled:cursor-not-allowed"
                         >
                             <CheckCircle className="w-4 h-4" /> Approve Athlete
                         </button>
@@ -132,36 +142,73 @@ export default function RegistrationDetail({ registration }: Props) {
 
                     {/* RIGHT COLUMN: PAYMENT PROOF */}
                     <div className="space-y-6">
-                        <div className="bg-slate-950 rounded-[2.5rem] p-8 text-white shadow-2xl shadow-slate-200">
-                            <div className="flex items-center justify-between mb-8">
-                                <h3 className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-500">Payment Proof</h3>
-                                <CreditCard className="w-5 h-5 text-blue-500" />
-                            </div>
-                            
-                            <div className="aspect-[3/4] w-full bg-slate-900 rounded-2xl border border-slate-800 flex flex-col items-center justify-center gap-4 group cursor-pointer overflow-hidden relative">
-                                {/* Placeholder / Image Preview */}
-                                <div className="text-center p-6 transition-transform group-hover:scale-105">
-                                    <ExternalLink className="w-8 h-8 mx-auto mb-3 text-slate-700" />
-                                    <p className="text-[10px] font-black uppercase tracking-widest text-slate-500">Click to View Full Document</p>
+                        {isMidtrans ? (
+                            <div className="bg-slate-950 rounded-[2.5rem] p-8 text-white shadow-2xl shadow-slate-200">
+                                <div className="flex items-center justify-between mb-8">
+                                    <h3 className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-500">Midtrans Payment</h3>
+                                    <CreditCard className="w-5 h-5 text-blue-500" />
                                 </div>
-                                
-                                <button 
-                                    onClick={() => window.open(registration.payment_proof_url, '_blank')}
-                                    className="absolute inset-0 w-full h-full opacity-0 bg-blue-600/10 transition-opacity hover:opacity-100"
-                                />
-                            </div>
 
-                            <div className="mt-6 pt-6 border-t border-slate-800 space-y-3">
-                                <div className="flex justify-between items-center text-[10px]">
-                                    <span className="font-black text-slate-500 uppercase">Applied On</span>
-                                    <span className="font-bold">{registration.date}</span>
-                                </div>
-                                <div className="flex justify-between items-center text-[10px]">
-                                    <span className="font-black text-slate-500 uppercase">Method</span>
-                                    <span className="font-bold">Bank Transfer / QRIS</span>
+                                <div className="space-y-3">
+                                    <div className="flex justify-between items-center text-[10px]">
+                                        <span className="font-black text-slate-500 uppercase">Status</span>
+                                        <span className="font-bold uppercase">{registration.payment_status ?? '-'}</span>
+                                    </div>
+                                    <div className="flex justify-between items-center text-[10px]">
+                                        <span className="font-black text-slate-500 uppercase">Amount</span>
+                                        <span className="font-bold">
+                                            {registration.amount != null ? `Rp ${registration.amount.toLocaleString('id-ID')}` : '-'}
+                                        </span>
+                                    </div>
+                                    <div className="flex justify-between items-center text-[10px]">
+                                        <span className="font-black text-slate-500 uppercase">Method</span>
+                                        <span className="font-bold">{registration.payment_type ?? '-'}</span>
+                                    </div>
+                                    <div className="flex justify-between items-center text-[10px] gap-4">
+                                        <span className="font-black text-slate-500 uppercase">Order ID</span>
+                                        <span className="font-mono break-all text-right">{registration.order_id ?? '-'}</span>
+                                    </div>
+                                    <div className="flex justify-between items-center text-[10px]">
+                                        <span className="font-black text-slate-500 uppercase">Paid At</span>
+                                        <span className="font-bold">
+                                            {registration.paid_at ? new Date(registration.paid_at).toLocaleString('id-ID') : '-'}
+                                        </span>
+                                    </div>
                                 </div>
                             </div>
-                        </div>
+                        ) : (
+                            <div className="bg-slate-950 rounded-[2.5rem] p-8 text-white shadow-2xl shadow-slate-200">
+                                <div className="flex items-center justify-between mb-8">
+                                    <h3 className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-500">Payment Proof</h3>
+                                    <CreditCard className="w-5 h-5 text-blue-500" />
+                                </div>
+                            
+                                <div className="aspect-[3/4] w-full bg-slate-900 rounded-2xl border border-slate-800 flex flex-col items-center justify-center gap-4 group cursor-pointer overflow-hidden relative">
+                                    {/* Placeholder / Image Preview */}
+                                    <div className="text-center p-6 transition-transform group-hover:scale-105">
+                                        <ExternalLink className="w-8 h-8 mx-auto mb-3 text-slate-700" />
+                                        <p className="text-[10px] font-black uppercase tracking-widest text-slate-500">Click to View Full Document</p>
+                                    </div>
+                                
+                                    <button 
+                                        onClick={() => window.open(registration.payment_proof_url, '_blank')}
+                                        className="absolute inset-0 w-full h-full opacity-0 bg-blue-600/10 transition-opacity hover:opacity-100"
+                                    />
+                                </div>
+
+                                <div className="mt-6 pt-6 border-t border-slate-800 space-y-3">
+                                    <div className="flex justify-between items-center text-[10px]">
+                                        <span className="font-black text-slate-500 uppercase">Applied On</span>
+                                        <span className="font-bold">{registration.date}</span>
+                                    </div>
+                                    <div className="flex justify-between items-center text-[10px]">
+                                        <span className="font-black text-slate-500 uppercase">Method</span>
+                                        <span className="font-bold">Bank Transfer / QRIS</span>
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+
                     </div>
                 </div>
             </div>

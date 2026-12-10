@@ -5,6 +5,8 @@ use Laravel\Fortify\Features;
 use Inertia\Inertia;
 use App\Http\Controllers\Admin\RegistrationController;
 use App\Http\Controllers\MemberController;
+use App\Http\Controllers\MidtransNotificationController;
+use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\SeoController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\ScheduleController;
@@ -28,7 +30,6 @@ Route::inertia('/schedule', 'Schedule')->name('schedule');
 Route::inertia('/coach', 'Coach')->name('coach');
 Route::inertia('/faq', 'Faq')->name('faq');
 Route::inertia('/program', 'Program')->name('program');
-Route::inertia('/program/member', 'program/Member')->name('member');
 
 // HAPUS BAGIAN INI (Karena sudah diganti oleh Controller di bawah):
 // Route::inertia('/admin/manage-member', 'Admin/Manage-member')... 
@@ -97,14 +98,29 @@ Route::get('/analytics', [DashboardController::class, 'analytics'])->name('analy
 
 
 
-// Halaman Form
-Route::inertia('/program/member', 'program/Member')->name('member');
+// Halaman Form (props: midtransEnabled, registrationFee)
+Route::get('/program/member', [MemberController::class, 'create'])->name('member');
 
 // Proses Kirim Form
 // Publik & tanpa login -> dibatasi 6 percobaan / 10 menit / IP untuk mencegah spam & upload massal
 Route::post('/program/member', [MemberController::class, 'store'])
     ->middleware('throttle:6,10')
     ->name('member.store');
+
+// PEMBAYARAN MIDTRANS
+// Halaman bayar (Snap popup). order_id berupa ULID acak; status disinkronkan dengan Midtrans saat dibuka.
+Route::get('/program/member/pay/{orderId}', [PaymentController::class, 'show'])
+    ->middleware('throttle:60,1')
+    ->name('payment.show');
+
+// Buat order baru bila order sebelumnya dibatalkan / kedaluwarsa
+Route::post('/program/member/pay/{orderId}/retry', [PaymentController::class, 'retry'])
+    ->middleware('throttle:6,10')
+    ->name('payment.retry');
+
+// Webhook "Payment Notification URL" dari Midtrans (tanpa CSRF; diamankan signature_key)
+Route::post('/midtrans/notification', MidtransNotificationController::class)
+    ->name('midtrans.notification');
 
 // SEO: robots.txt & sitemap.xml dinamis (public/robots.txt statis sudah dipindah)
 Route::get('/robots.txt', [SeoController::class, 'robots'])->name('seo.robots');
