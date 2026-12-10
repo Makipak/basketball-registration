@@ -13,7 +13,7 @@ class ScheduleController extends Controller
     public function index()
     {
         return Inertia::render('Admin/Schedule', [
-            'schedules' => Schedule::orderBy('day')->get(),
+            'schedules' => Schedule::ordered()->get(),
             'breadcrumbs' => [
                 ['label' => 'Dashboard', 'url' => route('dashboard')],
                 ['label' => 'Schedules', 'url' => '#'],

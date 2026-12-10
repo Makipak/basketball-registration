@@ -10,6 +10,7 @@ use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\SeoController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\ScheduleController;
+use App\Http\Controllers\SchedulePageController;
 use App\Http\Controllers\Admin\NewsController;
 use App\Models\NewsPost;
 
@@ -26,7 +27,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
 });
 
 Route::inertia('/about', 'About')->name('about');
-Route::inertia('/schedule', 'Schedule')->name('schedule');
+Route::get('/schedule', [SchedulePageController::class, 'index'])->name('schedule');
 Route::inertia('/coach', 'Coach')->name('coach');
 Route::inertia('/faq', 'Faq')->name('faq');
 Route::inertia('/program', 'Program')->name('program');

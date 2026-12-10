@@ -9,7 +9,6 @@ import {
     Calendar,
     Clock,
     MapPin,
-    ChevronRight,
     Users,
     Info,
     Trophy
@@ -17,38 +16,23 @@ import {
 
 const days = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'];
 
-const sessions = [
-    {
-        time: '15:00',
-        duration: '120 min',
-        title: 'Junior Elite (U-12)',
-        coach: 'Coach Hendra',
-        court: 'Court A (Indoor)',
-        category: 'Junior',
-        status: 'Tersedia',
-        intensity: 'Medium'
-    },
-    {
-        time: '17:00',
-        duration: '120 min',
-        title: 'Pro Prospect (U-18)',
-        coach: 'Coach Wijaya',
-        court: 'Main Court',
-        category: 'Pro',
-        status: 'Penuh',
-        intensity: 'High'
-    },
-    {
-        time: '19:00',
-        duration: '90 min',
-        title: 'Private Shooting Clinic',
-        coach: 'Coach Sarah',
-        court: 'Court B',
-        category: 'Private',
-        status: 'Tersedia',
-        intensity: 'High'
-    },
-];
+interface Session {
+    id: number;
+    day: string;
+    time: string;
+    duration: string;
+    title: string;
+    coach: string;
+    court: string;
+    category: string;
+    intensity: string;
+    status: string;
+}
+
+interface Props extends AppLayoutProps {
+    sessions: Session[];
+    today: string;
+}
 
 const rules = [
     'Hadir di lokasi minimal 20 menit sebelum sesi dimulai untuk pemanasan mandiri.',
@@ -57,8 +41,9 @@ const rules = [
     'Pembatalan jadwal hanya dapat dilakukan melalui dashboard maksimal H-1.',
 ];
 
-export default function Schedule({ breadcrumbs }: AppLayoutProps) {
-    const [activeDay, setActiveDay] = useState('Senin');
+export default function Schedule({ breadcrumbs, sessions = [], today = 'Senin' }: Props) {
+    const [activeDay, setActiveDay] = useState(days.includes(today) ? today : 'Senin');
+    const daySessions = sessions.filter((s) => s.day === activeDay);
     const dayBarRef = useRef<HTMLDivElement>(null);
 
     // Di layar kecil, hari yang dipilih otomatis digeser ke tengah bar
@@ -120,6 +105,14 @@ export default function Schedule({ breadcrumbs }: AppLayoutProps) {
                                             }`}
                                         >
                                             {day}
+                                            {sessions.some((s) => s.day === day) && (
+                                                <span
+                                                    aria-hidden
+                                                    className={`ml-1.5 inline-block h-1.5 w-1.5 rounded-full align-middle ${
+                                                        activeDay === day ? 'bg-white/80' : 'bg-orange-400'
+                                                    }`}
+                                                />
+                                            )}
                                         </button>
                                     ))}
                                 </div>
@@ -131,9 +124,17 @@ export default function Schedule({ breadcrumbs }: AppLayoutProps) {
                     <section className="px-4 py-10 sm:px-8 sm:py-12 md:px-12 md:py-16 lg:px-24">
                         <div className="container mx-auto">
                             <div className="mx-auto grid max-w-6xl grid-cols-1 gap-4 md:gap-6">
-                                {sessions.map((session, index) => (
+                                {daySessions.length === 0 && (
+                                    <div className="rounded-[1.75rem] border-2 border-dashed border-slate-200 bg-white px-6 py-16 text-center md:rounded-[2.5rem]">
+                                        <Calendar className="mx-auto mb-4 h-10 w-10 text-slate-300" />
+                                        <p className="text-sm font-black uppercase tracking-widest text-slate-400">
+                                            Belum ada sesi latihan di hari {activeDay}
+                                        </p>
+                                    </div>
+                                )}
+                                {daySessions.map((session) => (
                                     <div
-                                        key={index}
+                                        key={session.id}
                                         className="group flex flex-col items-stretch gap-4 rounded-[1.75rem] border border-slate-100 bg-white p-2 transition-all duration-500 hover:border-blue-200 hover:shadow-[0_20px_50px_rgba(0,0,0,0.04)] md:rounded-[2.5rem] lg:flex-row lg:items-center lg:gap-6 lg:pr-8"
                                     >
                                         {/* Time Box */}
@@ -181,7 +182,7 @@ export default function Schedule({ breadcrumbs }: AppLayoutProps) {
                                             </div>
                                         </div>
 
-                                        {/* Action */}
+                                        {/* Status */}
                                         <div className="w-full px-3 pb-3 sm:px-4 sm:pb-4 lg:w-auto lg:p-0">
                                             <div className="flex flex-col items-stretch gap-3 sm:flex-row sm:items-center sm:justify-between lg:flex-col lg:items-end lg:justify-start">
                                                 <div className={`flex items-center gap-2 text-[10px] font-black uppercase tracking-widest lg:mb-1 ${
@@ -192,16 +193,6 @@ export default function Schedule({ breadcrumbs }: AppLayoutProps) {
                                                     }`}></span>
                                                     {session.status}
                                                 </div>
-                                                <button
-                                                    disabled={session.status === 'Penuh'}
-                                                    className={`flex items-center justify-center gap-3 rounded-2xl px-6 py-4 text-[10px] font-black uppercase tracking-[0.2em] transition-all sm:px-8 ${
-                                                        session.status === 'Tersedia'
-                                                        ? 'bg-slate-900 text-white hover:bg-blue-600 lg:hover:-translate-x-2'
-                                                        : 'cursor-not-allowed bg-slate-100 text-slate-400'
-                                                    }`}
-                                                >
-                                                    Booking Sesi <ChevronRight size={14} />
-                                                </button>
                                             </div>
                                         </div>
                                     </div>
