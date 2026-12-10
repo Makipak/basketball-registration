@@ -1,10 +1,12 @@
 import { Head, Link } from '@inertiajs/react';
+import { useState, type ReactNode } from 'react';
 import { 
     ArrowLeft, Mail, Phone, GraduationCap, 
     User, CheckCircle2, ShieldCheck, 
-    CalendarDays, Hash 
+    CalendarDays, Hash, Copy, Check 
 } from 'lucide-react';
 import AdminLayout from '@/components/sidebar-admin';
+import { copyText } from '@/lib/copy-text';
 
 interface Member {
     id: number;
@@ -93,8 +95,8 @@ export default function MemberDetail({ member }: Props) {
                                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-y-6 gap-x-8 pt-8 border-t border-slate-50">
                                     <DetailItem icon={<GraduationCap />} label="School / Campus" value={member?.school || '-'} />
                                     <DetailItem icon={<User />} label="Age / Eligibility" value={`${member?.age || 0} Years Old`} />
-                                    <DetailItem icon={<Mail />} label="Email Address" value={member?.email || '-'} />
-                                    <DetailItem icon={<Phone />} label="Phone Number" value={member?.phone || '-'} />
+                                    <DetailItem icon={<Mail />} label="Email Address" value={member?.email || '-'} copyable />
+                                    <DetailItem icon={<Phone />} label="Phone Number" value={member?.phone || '-'} copyable />
                                     <DetailItem icon={<CheckCircle2 />} label="Active Program" value={member?.program || '-'} />
                                     <DetailItem icon={<CalendarDays />} label="Member Since" value={joinedDate} />
                                 </div>
@@ -129,7 +131,27 @@ export default function MemberDetail({ member }: Props) {
     );
 }
 
-function DetailItem({ icon, label, value }: { icon: React.ReactNode, label: string, value: string }) {
+function DetailItem({
+    icon,
+    label,
+    value,
+    copyable = false,
+}: {
+    icon: ReactNode;
+    label: string;
+    value: string;
+    copyable?: boolean;
+}) {
+    const [copied, setCopied] = useState(false);
+    const canCopy = copyable && value !== '-';
+
+    const handleCopy = async () => {
+        if (await copyText(value)) {
+            setCopied(true);
+            setTimeout(() => setCopied(false), 1500);
+        }
+    };
+
     return (
         <div className="space-y-1 group/item">
             <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest group-hover/item:text-blue-500 transition-colors">
@@ -139,9 +161,29 @@ function DetailItem({ icon, label, value }: { icon: React.ReactNode, label: stri
                 <span className="text-slate-300 w-4 h-4 group-hover/item:text-blue-600 transition-colors shrink-0">
                     {icon}
                 </span>
-                <span className="tracking-tight text-sm md:text-base break-words min-w-0 flex-1">
-                    {value}
-                </span>
+                {canCopy ? (
+                    <button
+                        type="button"
+                        onClick={handleCopy}
+                        title="Klik untuk menyalin"
+                        className="group/copy flex min-w-0 flex-1 items-center gap-2 text-left transition-colors hover:text-blue-600"
+                    >
+                        <span className="tracking-tight text-sm md:text-base break-words min-w-0">
+                            {value}
+                        </span>
+                        {copied ? (
+                            <span className="inline-flex shrink-0 items-center gap-1 text-[10px] font-black uppercase tracking-widest text-green-600">
+                                <Check className="h-3.5 w-3.5" /> Disalin
+                            </span>
+                        ) : (
+                            <Copy className="h-3.5 w-3.5 shrink-0 text-slate-300 transition-colors group-hover/copy:text-blue-500" />
+                        )}
+                    </button>
+                ) : (
+                    <span className="tracking-tight text-sm md:text-base break-words min-w-0 flex-1">
+                        {value}
+                    </span>
+                )}
             </div>
         </div>
     );

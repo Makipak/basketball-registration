@@ -1,11 +1,13 @@
 import { Head, router } from '@inertiajs/react';
+import { useState, type ReactNode } from 'react';
 import { 
     ArrowLeft, CheckCircle, XCircle, 
     Mail, Phone, School, 
     User, Target, CreditCard, ExternalLink,
-    Clock
+    Clock, Copy, Check
 } from 'lucide-react';
 import AdminLayout from '@/components/sidebar-admin';
+import { copyText } from '@/lib/copy-text';
 
 interface Registration {
     id: number;
@@ -24,6 +26,36 @@ interface Registration {
     order_id?: string | null;
     payment_type?: string | null;
     paid_at?: string | null;
+}
+
+function CopyField({ value, icon }: { value: string; icon: ReactNode }) {
+    const [copied, setCopied] = useState(false);
+
+    const handleCopy = async () => {
+        if (await copyText(value)) {
+            setCopied(true);
+            setTimeout(() => setCopied(false), 1500);
+        }
+    };
+
+    return (
+        <button
+            type="button"
+            onClick={handleCopy}
+            title="Klik untuk menyalin"
+            className="group inline-flex items-center gap-2 text-left font-bold text-slate-700 transition-colors hover:text-blue-600"
+        >
+            {icon}
+            <span className="break-all">{value}</span>
+            {copied ? (
+                <span className="inline-flex items-center gap-1 text-[10px] font-black uppercase tracking-widest text-green-600">
+                    <Check className="h-3.5 w-3.5" /> Disalin
+                </span>
+            ) : (
+                <Copy className="h-3.5 w-3.5 text-slate-300 transition-colors group-hover:text-blue-500" />
+            )}
+        </button>
+    );
 }
 
 interface Props {
@@ -118,11 +150,11 @@ export default function RegistrationDetail({ registration }: Props) {
                                         </div>
                                         <div className="space-y-1">
                                             <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Email Address</p>
-                                            <p className="font-bold text-slate-700 flex items-center gap-2"><Mail className="w-4 h-4 text-slate-400" /> {registration.email}</p>
+                                            <CopyField value={registration.email} icon={<Mail className="w-4 h-4 text-slate-400" />} />
                                         </div>
                                         <div className="space-y-1">
                                             <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Phone Number</p>
-                                            <p className="font-bold text-slate-700 flex items-center gap-2"><Phone className="w-4 h-4 text-slate-400" /> {registration.phone}</p>
+                                            <CopyField value={registration.phone} icon={<Phone className="w-4 h-4 text-slate-400" />} />
                                         </div>
                                     </div>
                                 </div>
