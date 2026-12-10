@@ -1,10 +1,10 @@
-import AdminLayout from '@/components/sidebar-admin';
 import { Head, Link, router } from '@inertiajs/react';
 import { 
-    Search, UserPlus, Filter, MoreHorizontal, 
-    ArrowRight, Mail, Trophy, CreditCard
+    Search, UserPlus, Filter, 
+    ArrowRight, Trophy
 } from 'lucide-react';
 import { useState } from 'react';
+import AdminLayout from '@/components/sidebar-admin';
 
 // Deklarasi global
 declare global {
@@ -32,13 +32,19 @@ export default function MemberIndex({ members = [] }: Props) {
 
     const getRoute = (name: string, params?: any) => {
         if (typeof window !== 'undefined' && window.route) {
-            try { return window.route(name, params); } catch (e) { console.error(e); }
+            try {
+ return window.route(name, params); 
+} catch (e) {
+ console.error(e); 
+}
         }
+
         const fallbacks: Record<string, string> = {
             'admin.member': '/admin/member',
             'admin.member-detail': `/admin/member-detail/${params}`,
             'admin.manage-member': '/admin/manage-member'
         };
+
         return fallbacks[name] || '#';
     };
 
@@ -51,12 +57,12 @@ export default function MemberIndex({ members = [] }: Props) {
         <AdminLayout>
             <Head title="Athlete Database | Roring Admin" />
 
-            <div className="max-w-7xl mx-auto space-y-6 animate-fade-in p-4 md:p-6">
+            <div className="max-w-7xl mx-auto space-y-6 animate-fade-in">
                 
                 {/* MODERN HEADER - Stacked on Mobile */}
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div>
-                        <h1 className="text-2xl md:text-3xl font-extrabold tracking-tight text-slate-900 flex items-center gap-3">
+                        <h1 className="text-xl sm:text-2xl md:text-3xl font-extrabold tracking-tight text-slate-900 flex flex-wrap items-center gap-2 sm:gap-3">
                             Athlete Database
                             <span className="px-2 py-0.5 bg-blue-100 text-blue-600 text-[9px] rounded-full font-black uppercase tracking-wider shrink-0">
                                 {members.length} Active

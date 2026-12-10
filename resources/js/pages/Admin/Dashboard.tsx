@@ -1,6 +1,4 @@
-import React from 'react';
 import { Head, Link } from '@inertiajs/react'; // Pastikan Link diimport di sini
-import AdminLayout from '@/components/sidebar-admin'; 
 import { 
     Users, 
     Calendar, 
@@ -8,15 +6,12 @@ import {
     MoreVertical,
     CheckCircle2,
     Clock,
-     BarChart3,
-    Plus
+     BarChart3
 } from 'lucide-react';
+import React from 'react';
+import AdminLayout from '@/components/sidebar-admin'; 
 
-interface Props {
-    breadcrumbs: { label: string; href: string }[];
-}
-
-export default function AdminDashboard({ breadcrumbs }: Props) {
+export default function AdminDashboard() {
     const stats = [
         { label: 'Total Members', value: '124', icon: Users, color: 'bg-blue-600', trend: '+12% bln ini' },
         { label: 'Sesi Aktif', value: '12', icon: Calendar, color: 'bg-orange-500', trend: 'Minggu ini' },
@@ -34,12 +29,12 @@ export default function AdminDashboard({ breadcrumbs }: Props) {
         <AdminLayout>
             <Head title="Admin Dashboard | RoringBasketball" />
 
-            <div className="flex flex-col gap-8 p-8 italic font-medium">
+            <div className="flex flex-col gap-6 md:gap-8 italic font-medium">
                 
                 {/* Header Section */}
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                     <div>
-                        <h1 className="text-3xl font-black uppercase tracking-tight text-slate-900 leading-none">
+                        <h1 className="text-2xl sm:text-3xl font-black uppercase tracking-tight text-slate-900 leading-none">
                             Admin <span className="text-[#0056b3]">Dashboard</span>
                         </h1>
                         <p className="text-slate-500 text-sm font-bold mt-2 uppercase tracking-widest">
@@ -50,7 +45,7 @@ export default function AdminDashboard({ breadcrumbs }: Props) {
                     <div className="flex flex-col sm:flex-row gap-4">
                         <Link 
                             href="/admin/analytics" 
-                            className="bg-[#0056b3] hover:bg-blue-700 text-white px-10 py-4 rounded-xl font-black text-xs transition-all text-center uppercase tracking-widest shadow-xl shadow-blue-600/20 active:scale-95 flex items-center justify-center gap-2"
+                            className="w-full sm:w-auto bg-[#0056b3] hover:bg-blue-700 text-white px-6 sm:px-10 py-3.5 sm:py-4 rounded-xl font-black text-[11px] sm:text-xs transition-all text-center uppercase tracking-widest shadow-xl shadow-blue-600/20 active:scale-95 flex items-center justify-center gap-2"
                         >
                             <BarChart3 size={16} className="mb-0.5" /> {/* Sedikit offset biar sejajar dengan font black */}
                             Lihat Diagram
@@ -62,7 +57,7 @@ export default function AdminDashboard({ breadcrumbs }: Props) {
                 {/* Stats Grid */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
                     {stats.map((stat, i) => (
-                        <div key={i} className="bg-white p-6 rounded-[2rem] border border-slate-100 shadow-sm hover:shadow-md transition-all">
+                        <div key={i} className="bg-white p-5 md:p-6 rounded-[1.5rem] md:rounded-[2rem] border border-slate-100 shadow-sm hover:shadow-md transition-all">
                             <div className="flex items-center justify-between mb-4">
                                 <div className={`${stat.color} p-3 rounded-2xl text-white`}>
                                     <stat.icon size={20} />
@@ -79,38 +74,38 @@ export default function AdminDashboard({ breadcrumbs }: Props) {
 
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
                     {/* Main Table Section */}
-                    <div className="lg:col-span-2 bg-white rounded-[2.5rem] border border-slate-100 shadow-sm overflow-hidden">
-                        <div className="p-8 border-b border-slate-50 flex items-center justify-between">
+                    <div className="lg:col-span-2 bg-white rounded-[1.5rem] md:rounded-[2.5rem] border border-slate-100 shadow-sm overflow-hidden">
+                        <div className="p-5 md:p-8 border-b border-slate-50 flex items-center justify-between gap-3">
                             <h3 className="font-black uppercase italic tracking-tight text-slate-900">Booking Terbaru</h3>
                             <button className="text-xs font-bold text-[#0056b3] hover:underline uppercase">Lihat Semua</button>
                         </div>
                         <div className="overflow-x-auto">
-                            <table className="w-full text-left">
+                            <table className="w-full min-w-[520px] text-left">
                                 <thead className="bg-slate-50 text-[10px] font-black uppercase tracking-widest text-slate-400">
                                     <tr>
-                                        <th className="px-8 py-4">Member</th>
-                                        <th className="px-8 py-4">Kelas</th>
-                                        <th className="px-8 py-4 text-center">Status</th>
-                                        <th className="px-8 py-4"></th>
+                                        <th className="px-4 sm:px-6 lg:px-8 py-4">Member</th>
+                                        <th className="px-4 sm:px-6 lg:px-8 py-4">Kelas</th>
+                                        <th className="px-4 sm:px-6 lg:px-8 py-4 text-center">Status</th>
+                                        <th className="px-4 sm:px-6 lg:px-8 py-4"></th>
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-slate-50">
                                     {recentBookings.map((booking) => (
                                         <tr key={booking.id} className="hover:bg-slate-50/50 transition-colors">
-                                            <td className="px-8 py-5">
+                                            <td className="px-4 sm:px-6 lg:px-8 py-4 md:py-5">
                                                 <span className="text-sm font-bold text-slate-900">{booking.user}</span>
                                             </td>
-                                            <td className="px-8 py-5">
+                                            <td className="px-4 sm:px-6 lg:px-8 py-4 md:py-5">
                                                 <span className="text-xs font-medium text-slate-600 uppercase">{booking.class}</span>
                                             </td>
-                                            <td className="px-8 py-5 text-center">
+                                            <td className="px-4 sm:px-6 lg:px-8 py-4 md:py-5 text-center">
                                                 <span className={`text-[9px] font-black uppercase px-2 py-1 rounded-md ${
                                                     booking.status === 'Lunas' ? 'bg-green-100 text-green-600' : 'bg-orange-100 text-orange-600'
                                                 }`}>
                                                     {booking.status}
                                                 </span>
                                             </td>
-                                            <td className="px-8 py-5 text-right">
+                                            <td className="px-4 sm:px-6 lg:px-8 py-4 md:py-5 text-right">
                                                 <button className="text-slate-400 hover:text-slate-900 p-1">
                                                     <MoreVertical size={16} />
                                                 </button>
@@ -124,7 +119,7 @@ export default function AdminDashboard({ breadcrumbs }: Props) {
 
                     {/* Sidebar Info */}
                     <div className="flex flex-col gap-6">
-                        <div className="bg-slate-900 rounded-[2.5rem] p-8 text-white relative overflow-hidden group">
+                        <div className="bg-slate-900 rounded-[1.5rem] md:rounded-[2.5rem] p-6 md:p-8 text-white relative overflow-hidden group">
                             <div className="relative z-10">
                                 <h3 className="text-xl font-black uppercase italic mb-2">Peringatan</h3>
                                 <p className="text-slate-400 text-sm leading-relaxed mb-6 font-bold uppercase">
@@ -137,7 +132,7 @@ export default function AdminDashboard({ breadcrumbs }: Props) {
                             <Clock size={120} className="absolute -right-4 -bottom-4 opacity-10 group-hover:scale-110 transition-transform duration-500" />
                         </div>
 
-                        <div className="bg-white rounded-[2.5rem] border border-slate-100 p-8 shadow-sm">
+                        <div className="bg-white rounded-[1.5rem] md:rounded-[2.5rem] border border-slate-100 p-6 md:p-8 shadow-sm">
                             <h3 className="font-black uppercase italic tracking-tight text-slate-900 mb-6">Log Aktivitas</h3>
                             <div className="space-y-6">
                                 {[1, 2, 3].map((_, i) => (

@@ -1,12 +1,12 @@
-import React, { useState } from 'react';
 import { Head, useForm, router } from '@inertiajs/react';
-import { route } from 'ziggy-js'; // ✅ Fix: import route dari ziggy-js
-import AdminLayout from '@/components/sidebar-admin';
 import { 
     Plus, Trash2, MapPin, X, 
     Save, Calendar, Clock, 
     Users, AlertCircle
 } from 'lucide-react';
+import React, { useState } from 'react';
+import AdminLayout from '@/components/sidebar-admin';
+import scheduleRoutes from '@/routes/admin/schedule';
 
 interface Schedule {
     id: number;
@@ -43,7 +43,7 @@ export default function ScheduleAdmin({ schedules, breadcrumbs }: Props) {
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
-        post(route('admin.schedule.store'), {
+        post(scheduleRoutes.store().url, {
             onSuccess: () => {
                 setIsAdding(false);
                 reset();
@@ -54,7 +54,7 @@ export default function ScheduleAdmin({ schedules, breadcrumbs }: Props) {
 
     const handleDelete = (id: number) => {
         if (confirm('Hapus jadwal ini secara permanen?')) {
-            router.delete(route('admin.schedule.destroy', id), {
+            router.delete(scheduleRoutes.destroy(id).url, {
                 preserveScroll: true
             });
         }
@@ -62,7 +62,7 @@ export default function ScheduleAdmin({ schedules, breadcrumbs }: Props) {
 
     const toggleStatus = (item: Schedule) => {
         const newStatus = item.status === 'Tersedia' ? 'Penuh' : 'Tersedia';
-        router.put(route('admin.schedule.update', item.id), { 
+        router.put(scheduleRoutes.update(item.id).url, { 
             ...item,
             status: newStatus 
         }, { preserveScroll: true });
@@ -76,11 +76,11 @@ export default function ScheduleAdmin({ schedules, breadcrumbs }: Props) {
         <AdminLayout breadcrumbs={breadcrumbs}>
             <Head title="Manage Schedule | Admin" />
 
-            <div className="p-8">
+            <div>
                 {/* Header Section */}
-                <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 mb-10 font-medium italic">
+                <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5 mb-8 font-medium italic">
                     <div>
-                        <h1 className="text-5xl font-black uppercase tracking-tighter text-slate-900 leading-none">
+                        <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black uppercase tracking-tighter text-slate-900 leading-none">
                             MANAGE <span className="text-blue-700">SCHEDULE</span>
                         </h1>
                         <p className="text-slate-600 text-sm font-bold mt-2 uppercase tracking-widest flex items-center gap-2 font-sans not-italic">
@@ -90,7 +90,7 @@ export default function ScheduleAdmin({ schedules, breadcrumbs }: Props) {
 
                     <button 
                         onClick={() => setIsAdding(!isAdding)}
-                        className={`flex items-center gap-3 px-8 py-4 rounded-2xl text-xs font-black uppercase tracking-[0.2em] transition-all shadow-xl font-sans not-italic ${
+                        className={`flex items-center justify-center gap-3 w-full sm:w-auto px-6 sm:px-8 py-4 rounded-2xl text-[11px] sm:text-xs font-black uppercase tracking-[0.2em] transition-all shadow-xl font-sans not-italic ${
                             isAdding 
                             ? 'bg-rose-600 text-white hover:bg-rose-700' 
                             : 'bg-slate-900 text-white hover:bg-blue-700'
@@ -103,7 +103,7 @@ export default function ScheduleAdmin({ schedules, breadcrumbs }: Props) {
 
                 {/* ✅ Form Section — semua label & input teks dibuat kontras */}
                 {isAdding && (
-                    <div className="mb-10 bg-slate-50 p-8 rounded-[2.5rem] border-2 border-slate-300 shadow-2xl animate-in fade-in slide-in-from-top-4 duration-300">
+                    <div className="mb-8 bg-slate-50 p-4 sm:p-6 lg:p-8 rounded-[1.5rem] md:rounded-[2.5rem] border-2 border-slate-300 shadow-2xl animate-in fade-in slide-in-from-top-4 duration-300">
                         
                         {/* Form title */}
                         <div className="mb-6">
@@ -115,7 +115,7 @@ export default function ScheduleAdmin({ schedules, breadcrumbs }: Props) {
                             </p>
                         </div>
 
-                        <form onSubmit={handleSubmit} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 font-sans not-italic">
+                        <form onSubmit={handleSubmit} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6 font-sans not-italic">
                             
                             {/* Timing Group */}
                             <div className="space-y-2">
@@ -239,32 +239,32 @@ export default function ScheduleAdmin({ schedules, breadcrumbs }: Props) {
                 )}
 
                 {/* Table Section */}
-                <div className="bg-white rounded-[2.5rem] border-2 border-slate-100 shadow-xl overflow-hidden font-sans not-italic">
+                <div className="bg-white rounded-[1.5rem] md:rounded-[2.5rem] border-2 border-slate-100 shadow-xl overflow-hidden font-sans not-italic">
                     <div className="overflow-x-auto">
-                        <table className="w-full text-left border-collapse">
+                        <table className="w-full min-w-[720px] text-left border-collapse">
                             <thead>
                                 <tr className="bg-slate-900 text-white">
-                                    <th className="p-6 text-[11px] uppercase font-black tracking-widest">Day & Time</th>
-                                    <th className="p-6 text-[11px] uppercase font-black tracking-widest">Session Details</th>
-                                    <th className="p-6 text-[11px] uppercase font-black tracking-widest">Location</th>
-                                    <th className="p-6 text-[11px] uppercase font-black tracking-widest text-center">Status</th>
-                                    <th className="p-6 text-[11px] uppercase font-black tracking-widest text-right">Actions</th>
+                                    <th className="p-4 sm:p-6 text-[10px] sm:text-[11px] uppercase font-black tracking-widest">Day & Time</th>
+                                    <th className="p-4 sm:p-6 text-[10px] sm:text-[11px] uppercase font-black tracking-widest">Session Details</th>
+                                    <th className="p-4 sm:p-6 text-[10px] sm:text-[11px] uppercase font-black tracking-widest">Location</th>
+                                    <th className="p-4 sm:p-6 text-[10px] sm:text-[11px] uppercase font-black tracking-widest text-center">Status</th>
+                                    <th className="p-4 sm:p-6 text-[10px] sm:text-[11px] uppercase font-black tracking-widest text-right">Actions</th>
                                 </tr>
                             </thead>
                             <tbody className="divide-y-2 divide-slate-50">
                                 {schedules.map((item) => (
                                     <tr key={item.id} className="hover:bg-blue-50/30 transition-colors group">
-                                        <td className="p-6">
+                                        <td className="p-4 sm:p-6">
                                             <div className="flex flex-col">
-                                                <span className="text-xl font-black text-slate-900 uppercase italic leading-none">{item.day}</span>
+                                                <span className="text-lg sm:text-xl font-black text-slate-900 uppercase italic leading-none">{item.day}</span>
                                                 <span className="text-[10px] font-bold text-blue-700 mt-1 flex items-center gap-1 uppercase">
                                                     <Clock size={12} /> {item.time.substring(0, 5)} — {item.duration}
                                                 </span>
                                             </div>
                                         </td>
-                                        <td className="p-6">
+                                        <td className="p-4 sm:p-6">
                                             <div className="flex flex-col">
-                                                <span className="text-base font-black text-slate-900 uppercase italic leading-tight group-hover:text-blue-700 transition-colors">
+                                                <span className="text-sm sm:text-base font-black text-slate-900 uppercase italic leading-tight group-hover:text-blue-700 transition-colors">
                                                     {item.title}
                                                 </span>
                                                 <div className="flex gap-2 mt-1">
@@ -273,7 +273,7 @@ export default function ScheduleAdmin({ schedules, breadcrumbs }: Props) {
                                                 </div>
                                             </div>
                                         </td>
-                                        <td className="p-6">
+                                        <td className="p-4 sm:p-6">
                                             <div className="space-y-1">
                                                 <div className="flex items-center gap-2 text-[11px] font-black text-slate-800 uppercase italic">
                                                     <MapPin size={12} className="text-blue-600" /> {item.court}
@@ -283,7 +283,7 @@ export default function ScheduleAdmin({ schedules, breadcrumbs }: Props) {
                                                 </div>
                                             </div>
                                         </td>
-                                        <td className="p-6 text-center">
+                                        <td className="p-4 sm:p-6 text-center">
                                             <button 
                                                 onClick={() => toggleStatus(item)}
                                                 className={`px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-tighter border-2 transition-all shadow-sm ${
@@ -295,7 +295,7 @@ export default function ScheduleAdmin({ schedules, breadcrumbs }: Props) {
                                                 {item.status}
                                             </button>
                                         </td>
-                                        <td className="p-6 text-right">
+                                        <td className="p-4 sm:p-6 text-right">
                                             <button 
                                                 onClick={() => handleDelete(item.id)}
                                                 className="p-3 rounded-xl bg-slate-100 text-slate-400 hover:bg-rose-600 hover:text-white transition-all inline-flex items-center shadow-sm"
@@ -310,7 +310,7 @@ export default function ScheduleAdmin({ schedules, breadcrumbs }: Props) {
                     </div>
                     
                     {schedules.length === 0 && (
-                        <div className="p-20 text-center flex flex-col items-center bg-slate-50/50">
+                        <div className="p-12 sm:p-20 text-center flex flex-col items-center bg-slate-50/50">
                             <AlertCircle size={48} className="text-slate-200 mb-4" />
                             <h3 className="text-xl font-black uppercase text-slate-400 italic">Belum ada jadwal latihan</h3>
                             <p className="text-slate-400 text-xs font-bold uppercase mt-1">Klik "Add New Session" untuk memulai</p>
