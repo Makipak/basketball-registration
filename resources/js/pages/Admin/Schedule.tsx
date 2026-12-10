@@ -4,8 +4,9 @@ import {
     Save, Calendar, Clock, 
     Users, AlertCircle
 } from 'lucide-react';
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import AdminLayout from '@/components/sidebar-admin';
+import SessionTimePicker from '@/components/session-time-picker';
 import scheduleRoutes from '@/routes/admin/schedule';
 
 interface Schedule {
@@ -40,6 +41,20 @@ export default function ScheduleAdmin({ schedules, breadcrumbs }: Props) {
         intensity: 'Medium',
         status: 'Tersedia'
     });
+
+    // Jam yang paling sering dipakai di jadwal yang sudah ada -> pilihan cepat
+    const timeSuggestions = useMemo(() => {
+        const count = new Map<string, number>();
+        schedules.forEach((s) => {
+            const t = s.time.substring(0, 5);
+            count.set(t, (count.get(t) ?? 0) + 1);
+        });
+        return [...count.entries()]
+            .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+            .slice(0, 5)
+            .map(([t]) => t)
+            .sort();
+    }, [schedules]);
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
@@ -122,36 +137,31 @@ export default function ScheduleAdmin({ schedules, breadcrumbs }: Props) {
                                 <label className="block text-xs font-black uppercase text-slate-800 ml-1 mb-1">
                                     Hari & Waktu
                                 </label>
-                                <select 
-                                    className={selectCls}
-                                    value={data.day}
-                                    onChange={e => setData('day', e.target.value)}
-                                >
+                                <div className="flex flex-wrap gap-2">
                                     {['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'].map(d => (
-                                        <option key={d} value={d}>{d}</option>
+                                        <button
+                                            key={d}
+                                            type="button"
+                                            onClick={() => setData('day', d)}
+                                            className={`rounded-lg border-2 px-3 py-2 text-xs font-black uppercase tracking-wide transition-all ${
+                                                data.day === d
+                                                    ? 'border-blue-600 bg-blue-600 text-white'
+                                                    : 'border-slate-300 bg-white text-slate-700 hover:border-blue-400 hover:text-blue-700'
+                                            }`}
+                                        >
+                                            {d.slice(0, 3)}
+                                        </button>
                                     ))}
-                                </select>
-                                <input 
-                                    type="time" 
-                                    className={inputCls}
-                                    value={data.time}
-                                    onChange={e => setData('time', e.target.value)}
-                                    required
-                                />
-                                {errors.time && (
-                                    <p className="text-rose-600 text-[11px] font-bold uppercase mt-1">{errors.time}</p>
-                                )}
-                                <div>
-                                    <label className="block text-xs font-black uppercase text-slate-800 ml-1 mb-1">
-                                        Durasi
-                                    </label>
-                                    <input
-                                        placeholder="Contoh: 90 min"
-                                        className={inputCls}
-                                        value={data.duration}
-                                        onChange={e => setData('duration', e.target.value)}
-                                    />
                                 </div>
+                                <SessionTimePicker
+                                    time={data.time}
+                                    duration={data.duration}
+                                    onTimeChange={v => setData('time', v)}
+                                    onDurationChange={v => setData('duration', v)}
+                                    suggestions={timeSuggestions}
+                                    error={errors.time || errors.duration}
+                                    selectClassName={selectCls}
+                                />
                             </div>
 
                             {/* Session Info Group */}
