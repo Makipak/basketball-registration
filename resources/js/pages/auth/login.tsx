@@ -7,20 +7,18 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
-import { register } from '@/routes';
 import { store } from '@/routes/login';
 import { request } from '@/routes/password';
 
 type Props = {
     status?: string;
     canResetPassword: boolean;
-    canRegister: boolean;
+    canRegister?: boolean; // registrasi publik dimatikan (Fortify), prop dibiarkan opsional
 };
 
 export default function Login({
     status,
     canResetPassword,
-    canRegister,
 }: Props) {
     return (
         /* BACKROUND JADI PUTIH BERSIH */
@@ -121,21 +119,6 @@ export default function Login({
                                     Log In
                                 </Button>
                             </div>
-
-                            {canRegister && (
-                                <div className="text-center pt-4">
-                                    <p className="text-[11px] text-slate-400 font-bold uppercase tracking-widest">
-                                        New Architect?{' '}
-                                        <TextLink 
-                                            href={register()} 
-                                            tabIndex={5}
-                                            className="text-blue-600 hover:text-orange-500 font-black transition-colors underline underline-offset-4 decoration-blue-600/20"
-                                        >
-                                            CREATE ACCOUNT
-                                        </TextLink>
-                                    </p>
-                                </div>
-                            )}
                         </>
                     )}
                 </Form>

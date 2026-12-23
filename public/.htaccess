@@ -1,9 +1,49 @@
+# ---------------------------------------------------------------------------
+# Security headers
+# HSTS hanya dikirim bila request HTTPS (env=HTTPS). max-age 180 hari; naikkan ke 1 tahun
+# dan pertimbangkan includeSubDomains setelah HTTPS terbukti stabil.
+# ---------------------------------------------------------------------------
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set X-Frame-Options "SAMEORIGIN"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+    Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
+    Header always set Strict-Transport-Security "max-age=15552000" env=HTTPS
+
+    # Cache aset statis. js/css di /build bernama hash (Vite) -> aman 1 tahun.
+    # Gambar/video tidak ber-hash -> 30 hari supaya penggantian file tetap terbaca.
+    <FilesMatch "\.(?i:css|js)$">
+        Header set Cache-Control "public, max-age=31536000, immutable"
+    </FilesMatch>
+    <FilesMatch "\.(?i:webp|png|jpe?g|gif|svg|ico|mp4|webm)$">
+        Header set Cache-Control "public, max-age=2592000"
+    </FilesMatch>
+</IfModule>
+
+# Kompresi teks
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/html text/plain text/css text/xml application/xml application/json application/javascript text/javascript image/svg+xml
+</IfModule>
+
+# Blok file tersembunyi (.env, .git, dll) bila ikut terunggah ke web root
+<FilesMatch "^\.">
+    Require all denied
+</FilesMatch>
+
 <IfModule mod_rewrite.c>
     <IfModule mod_negotiation.c>
         Options -MultiViews -Indexes
     </IfModule>
 
     RewriteEngine On
+
+    # Paksa HTTPS (termasuk saat di belakang proxy/CDN yang mengirim X-Forwarded-Proto).
+    # Pastikan SSL/Let's Encrypt sudah aktif di hosting SEBELUM deploy.
+    # Jangan redirect validasi domain SSL (AutoSSL/Let's Encrypt), supaya sertifikat bisa terbit/diperpanjang.
+    RewriteCond %{REQUEST_URI} !^/\.well-known/(acme-challenge|pki-validation)/
+    RewriteCond %{HTTPS} !=on
+    RewriteCond %{HTTP:X-Forwarded-Proto} !=https
+    RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 
     # Handle Authorization Header
     RewriteCond %{HTTP:Authorization} .

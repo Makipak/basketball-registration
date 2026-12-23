@@ -14,7 +14,13 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // Trusted proxies diatur lewat env TRUSTED_PROXIES (lihat config/app.php + AppServiceProvider).
+        // Jangan pakai '*' di production kecuali memang di belakang reverse proxy/CDN.
+
         $middleware->encryptCookies(except: ['appearance', 'sidebar_state']);
+
+        // Webhook Midtrans dikirim server-ke-server (tanpa cookie/CSRF); keamanannya dari signature_key.
+        $middleware->validateCsrfTokens(except: ['midtrans/notification']);
 
         $middleware->web(append: [
             HandleAppearance::class,
