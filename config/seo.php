@@ -25,12 +25,36 @@ return [
     'description' => 'Roar Basketball: program latihan basket, jadwal, pelatih, dan pendaftaran member online.',
 
     // Gambar Open Graph (path dari root domain). Idealnya 1200x630.
-    'og_image' => '/images/home/slide-1.webp',
+    'og_image' => '/images/og-image.jpg',
+    'og_image_width' => 1200,
+    'og_image_height' => 630,
+    'og_image_alt' => 'Pemain Roar Basketball melakukan layup saat pertandingan',
+
+    // Kode verifikasi Google Search Console (metode "HTML tag"): isi SEO_GOOGLE_VERIFICATION di .env.
+    // Kosong = meta tidak dirender. Tidak perlu bila verifikasi lewat DNS.
+    'google_verification' => env('SEO_GOOGLE_VERIFICATION'),
+
+    // Info bisnis untuk structured data beranda (alamat & telepon).
+    // Dimatikan default: Google mewajibkan data ini SAMA dengan yang tampil di situs
+    // (footer & halaman About). Set SEO_LOCAL_BUSINESS=true di .env setelah alamat final
+    // dan teks di footer/About sudah disesuaikan.
+    'local_business' => [
+        'enabled' => (bool) env('SEO_LOCAL_BUSINESS', false),
+        'telephone' => '+6281288717350',
+        'address' => [
+            '@type' => 'PostalAddress',
+            'streetAddress' => 'BSD Green Office Park, Jl. BSD Grand Boulevard, Sampora',
+            'addressLocality' => 'Cisauk, Kabupaten Tangerang',
+            'addressRegion' => 'Banten',
+            'postalCode' => '15345',
+            'addressCountry' => 'ID',
+        ],
+    ],
 
     'instagram' => 'https://www.instagram.com/roarbasketball_championship/',
 
     // Komponen yang diawali string ini mendapat <meta name="robots" content="noindex, nofollow">
-    'noindex_prefixes' => ['Admin/', 'auth/', 'settings/', 'dashboard'],
+    'noindex_prefixes' => ['Admin/', 'auth/', 'settings/', 'dashboard', 'program/Payment'],
 
     // Path publik yang masuk sitemap.xml
     'sitemap' => ['/', '/about', '/schedule', '/coach', '/faq', '/program', '/program/member'],
@@ -70,7 +94,7 @@ return [
         ],
         'program/Member' => [
             'title'       => 'Daftar Member — Roar Basketball',
-            'description' => 'Daftar jadi member Roar Basketball: isi data pemain dan unggah bukti pembayaran secara online.',
+            'description' => 'Daftar jadi member Roar Basketball: isi data pemain lalu selesaikan pembayaran pendaftaran secara online.',
         ],
     ],
 

@@ -14,8 +14,18 @@
             $seoDescription = $seoMeta['description'] ?? $seoCfg['description'];
             $seoBase        = rtrim(config('app.url'), '/');
             $seoUrl         = $seoBase . '/' . ltrim(request()->path(), '/');
+            $seoOrg         = array_merge($seoCfg['organization'], ['url' => $seoBase . '/', 'logo' => $seoBase . '/Roar-P.webp']);
+            if (! empty($seoCfg['local_business']['enabled'])) {
+                $seoOrg['telephone'] = $seoCfg['local_business']['telephone'];
+                $seoOrg['address']   = $seoCfg['local_business']['address'];
+            }
+            $seoSite        = ['@context' => 'https://schema.org', '@type' => 'WebSite', 'name' => $seoCfg['site_name'], 'url' => $seoBase . '/'];
+            $seoJsonFlags   = JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP;
         @endphp
         <meta name="description" content="{{ $seoDescription }}">
+        @if (! empty($seoCfg['google_verification']))
+            <meta name="google-site-verification" content="{{ $seoCfg['google_verification'] }}">
+        @endif
         @if ($seoNoindex)
             <meta name="robots" content="noindex, nofollow">
         @else
@@ -27,13 +37,18 @@
             <meta property="og:description" content="{{ $seoDescription }}">
             <meta property="og:url" content="{{ $seoUrl }}">
             <meta property="og:image" content="{{ $seoBase . $seoCfg['og_image'] }}">
+            <meta property="og:image:width" content="{{ $seoCfg['og_image_width'] }}">
+            <meta property="og:image:height" content="{{ $seoCfg['og_image_height'] }}">
+            <meta property="og:image:alt" content="{{ $seoCfg['og_image_alt'] }}">
             <meta name="twitter:card" content="summary_large_image">
             <meta name="twitter:title" content="{{ $seoTitle }}">
             <meta name="twitter:description" content="{{ $seoDescription }}">
             <meta name="twitter:image" content="{{ $seoBase . $seoCfg['og_image'] }}">
+            <meta name="twitter:image:alt" content="{{ $seoCfg['og_image_alt'] }}">
         @endif
         @if ($component === 'welcome')
-            <script type="application/ld+json">{!! json_encode(array_merge($seoCfg['organization'], ['url' => $seoBase . '/', 'logo' => $seoBase . '/Roar-P.webp']), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) !!}</script>
+            <script type="application/ld+json">{!! json_encode($seoOrg, $seoJsonFlags) !!}</script>
+            <script type="application/ld+json">{!! json_encode($seoSite, $seoJsonFlags) !!}</script>
         @endif
 
         {{-- Inline script to detect system dark mode preference and apply it immediately --}}

@@ -2,7 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\NewsPost;
+use App\Models\Schedule;
 use Illuminate\Http\Response;
+use Illuminate\Support\Carbon;
 
 class SeoController extends Controller
 {
@@ -22,6 +25,8 @@ class SeoController extends Controller
             'Disallow: /forgot-password',
             'Disallow: /reset-password',
             'Disallow: /two-factor-challenge',
+            'Disallow: /program/member/pay/',
+            'Disallow: /midtrans/',
             '',
             "Sitemap: {$base}/sitemap.xml",
         ];
@@ -39,8 +44,20 @@ class SeoController extends Controller
     {
         $base = rtrim(config('app.url'), '/');
 
+        // lastmod hanya untuk halaman yang isinya dinamis dan tanggalnya bisa dipercaya
+        $lastmod = [
+            '/' => NewsPost::where('is_published', true)->max('posted_at'),
+            '/schedule' => Schedule::max('updated_at'),
+        ];
+
         $urls = collect(config('seo.sitemap'))
-            ->map(fn (string $path) => '  <url><loc>'.e($base.$path).'</loc></url>')
+            ->map(function (string $path) use ($base, $lastmod) {
+                $mod = ! empty($lastmod[$path])
+                    ? '<lastmod>'.Carbon::parse($lastmod[$path])->toAtomString().'</lastmod>'
+                    : '';
+
+                return '  <url><loc>'.e($base.$path).'</loc>'.$mod.'</url>';
+            })
             ->implode("\n");
 
         $xml = '<?xml version="1.0" encoding="UTF-8"?>'."\n"
