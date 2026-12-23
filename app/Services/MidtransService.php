@@ -22,7 +22,7 @@ use Throwable;
 class MidtransService
 {
     /** Midtrans: Snap token berlaku maksimal 24 jam. */
-    private const MAX_EXPIRY_HOURS = 24;
+    private const MAX_EXPIRY_MINUTES = 24 * 60;
 
     public function isEnabled(): bool
     {
@@ -65,7 +65,7 @@ class MidtransService
             'snap_token' => $token,
             'payment_type' => null,
             'transaction_id' => null,
-            'payment_expires_at' => now()->addHours($this->expiryHours()),
+            'payment_expires_at' => now()->addMinutes($this->expiryMinutes()),
         ])->save();
 
         return $registration;
@@ -92,7 +92,7 @@ class MidtransService
             ]],
             'customer_details' => $customer,
             'callbacks' => ['finish' => route('payment.show', ['orderId' => $orderId])],
-            'expiry' => ['unit' => 'hours', 'duration' => $this->expiryHours()],
+            'expiry' => ['unit' => 'minute', 'duration' => $this->expiryMinutes()],
         ]);
 
         $token = $response->json('token');
@@ -310,8 +310,8 @@ class MidtransService
             : 'https://api.sandbox.midtrans.com';
     }
 
-    private function expiryHours(): int
+    private function expiryMinutes(): int
     {
-        return min(self::MAX_EXPIRY_HOURS, max(1, (int) config('midtrans.expiry_hours')));
+        return min(self::MAX_EXPIRY_MINUTES, max(1, (int) config('midtrans.expiry_minutes')));
     }
 }

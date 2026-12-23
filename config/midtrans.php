@@ -20,8 +20,8 @@ return [
     // Biaya pendaftaran (Rupiah). Selalu dihitung di server; nominal dari browser tidak dipercaya.
     'registration_fee' => (int) env('MIDTRANS_REGISTRATION_FEE', 450000),
 
-    // Batas waktu pembayaran dalam jam (Snap token sendiri berlaku maksimal 24 jam).
-    'expiry_hours' => (int) env('MIDTRANS_EXPIRY_HOURS', 24),
+    // Batas waktu pembayaran dalam menit (Snap token sendiri berlaku maksimal 24 jam).
+    'expiry_minutes' => (int) env('MIDTRANS_EXPIRY_MINUTES', 1440),
 
     // true  = pendaftar otomatis "approved" begitu pembayaran lunas.
     // false = pembayaran lunas, tetapi tetap menunggu approve manual dari admin.

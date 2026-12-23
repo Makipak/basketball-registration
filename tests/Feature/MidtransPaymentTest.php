@@ -21,6 +21,7 @@ beforeEach(function () {
         'midtrans.server_key' => 'SB-Mid-server-test-key',
         'midtrans.client_key' => 'SB-Mid-client-test-key',
         'midtrans.registration_fee' => 450000,
+        'midtrans.expiry_minutes' => 1440,
         'midtrans.auto_approve' => false,
     ]);
 });
@@ -106,8 +107,26 @@ it('membuat order Midtrans dan mengarahkan ke halaman pembayaran', function () {
             && $request['transaction_details']['order_id'] === $registration->order_id
             && $request['transaction_details']['gross_amount'] === 450000
             && $request['item_details'][0]['price'] === 450000
+            && $request['expiry'] === ['unit' => 'minute', 'duration' => 1440]
             && $request['customer_details']['email'] === 'budi@example.com';
     });
+});
+
+it('expires a Snap order after the configured number of minutes', function () {
+    $this->travelTo(now()->startOfSecond());
+    config(['midtrans.expiry_minutes' => 1]);
+    Http::fake([SNAP_URL => Http::response(['token' => 'snap-token-123'], 201)]);
+
+    $start = now();
+    $this->post('/program/member', formInput())->assertRedirect();
+
+    $registration = Registration::firstOrFail();
+    expect($registration->payment_expires_at->equalTo($start->copy()->addMinute()))->toBeTrue();
+
+    Http::assertSent(fn (HttpRequest $request) => $request['expiry'] === [
+        'unit' => 'minute',
+        'duration' => 1,
+    ]);
 });
 
 it('tidak menyimpan pendaftaran bila Midtrans menolak', function () {

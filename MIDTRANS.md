@@ -14,6 +14,7 @@ Pembayaran biaya pendaftaran lewat Midtrans Snap. Selama `MIDTRANS_ENABLED=false
    | `MIDTRANS_IS_PRODUCTION` | `false` untuk Sandbox, `true` untuk Production |
    | `MIDTRANS_ENABLED` | `true` |
    | `MIDTRANS_REGISTRATION_FEE` | default `450000` |
+   | `MIDTRANS_EXPIRY_MINUTES` | default `1440` (24 jam), minimum `1` |
    | `MIDTRANS_AUTO_APPROVE` | `false` = lunas tetap menunggu approve admin; `true` = otomatis approved |
 
 3. **Jalankan migrasi**: `php artisan migrate`
@@ -38,6 +39,7 @@ Midtrans  ->  POST /midtrans/notification  (webhook, signature SHA-512 diverifik
 
 - **Status hanya dipercaya dari server** (webhook atau Status API). Callback popup di browser hanya memicu pengecekan ulang.
 - Nominal selalu dari `MIDTRANS_REGISTRATION_FEE`, dan dicocokkan lagi saat notifikasi masuk.
+- Masa berlaku order diatur dalam menit lewat `MIDTRANS_EXPIRY_MINUTES` (maksimum `1440` menit/24 jam). Nilai `1` berarti satu menit; gunakan hanya untuk pengujian karena order Production dapat kedaluwarsa sebelum pembayaran selesai.
 - Saat halaman bayar dibuka, status disinkronkan lewat Status API. Jadi tetap benar walau webhook terlambat atau belum terjangkau (mis. di localhost).
 - Daftar admin (*Manage Member*) hanya menampilkan transfer manual dan order Midtrans yang **sudah lunas**. Tombol Approve ditolak untuk order yang belum lunas.
 - Order `cancel`/`expire` bisa dibuatkan order baru dari halaman bayar. Order `deny` bisa dicoba lagi dengan token yang sama.
